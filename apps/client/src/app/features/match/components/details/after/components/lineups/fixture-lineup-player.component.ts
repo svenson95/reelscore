@@ -100,7 +100,7 @@ import type { LineupPlayerEvent } from './lineup-player-events';
       </span>
       @if (nonGoalEvents().length) {
       <span
-        class="inline-flex shrink-0 flex-wrap items-center justify-end gap-1 max-[480px]:gap-0.5"
+        class="inline-flex shrink-0 flex-wrap items-center justify-end gap-y-1"
       >
         @for (event of nonGoalEvents(); track $index) {
         <span
@@ -157,6 +157,8 @@ import type { LineupPlayerEvent } from './lineup-player-events';
   `,
   styles: `
     .event-marker { @apply relative inline-flex items-center gap-px text-[0.7rem] font-semibold max-[480px]:text-[0.65rem]; }
+    .event-marker:is(.red-card, .yellow-card) { @apply ml-2 max-[480px]:ml-0.5; }
+    .event-marker:is(.red-card, .yellow-card) ~ .event-marker:is(.red-card, .yellow-card) { @apply ml-1 max-[480px]:ml-0.5; }
     .event-marker mat-icon { @apply size-4 text-base leading-none; }
     .substitution-in { color: #248a42; }
     .substitution-out { color: #d04740; }
@@ -164,7 +166,7 @@ import type { LineupPlayerEvent } from './lineup-player-events';
     .yellow-card { background: #f3cb4d; }
     .red-card { background: #d33131; }
     .goal-marker { @apply mr-1; }
-    .goal-count { @apply absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full border border-rs-button-bg bg-[#d33131] px-0.5 text-[0.55rem] font-bold leading-none text-white; }
+    .goal-count { @apply absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full border border-rs-button-bg bg-[#d33131] px-0.5 text-[0.55rem] font-bold leading-none text-white; }
     .rating { @apply min-w-10 rounded-md px-1.5 py-1 text-center text-xs font-semibold max-[480px]:min-w-[2.35rem] max-[480px]:px-1; background: var(--rs-color-surface-2); }
     .rating-red { background: #c82828; color: white; }
     .rating-orange { background: #d85b2c; color: white; }
