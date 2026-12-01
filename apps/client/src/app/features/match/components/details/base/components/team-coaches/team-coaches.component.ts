@@ -47,7 +47,7 @@ import {
     }
 
     .coach-photo-frame {
-      @apply aspect-square w-[50px] sm:w-[70px];
+      @apply h-[50px] w-[50px] sm:h-[70px] sm:w-[70px];
     }
 
     .coach-photo {
