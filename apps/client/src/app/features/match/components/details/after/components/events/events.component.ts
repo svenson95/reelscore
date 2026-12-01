@@ -74,14 +74,8 @@ const TIMELINE_BOUNDARIES: Record<
       content: '';
       @apply absolute inset-0 rounded-full;
       background-color: var(--mat-sys-surface);
-      box-shadow: rgba(0, 0, 0, 0.3) 0px 2px 4px 0px inset;
+      box-shadow: var(--rs-size-box-shadow) inset;
       z-index: 1;
-    }
-
-    @media (prefers-color-scheme: light) {
-      .event-icon::after {
-        box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 4px 0px inset;
-      }
     }
 
     .event-icon > :not(.event-team-line) { @apply relative z-10; }
