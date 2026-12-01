@@ -27,6 +27,7 @@ import { getLineupPlayerEvents, ratingCategory } from './lineup-player-events';
 
 import { FixtureLineupPlayerComponent } from './fixture-lineup-player.component';
 import { LineupColorsDirective } from './lineup-colors.directive';
+import { LineupListHeadingComponent } from './lineup-list-heading.component';
 
 type FormationRow = { key: string; players: LineupPlayer[] };
 
@@ -57,6 +58,7 @@ const POSITION_LABELS: Record<string, string> = {
     TeamNamePipe,
     FixtureLineupPlayerComponent,
     LineupColorsDirective,
+    LineupListHeadingComponent,
     ResponsiveImageComponent,
   ],
   styles: `
@@ -64,10 +66,10 @@ const POSITION_LABELS: Record<string, string> = {
     .teams { display: grid; gap: 1rem; margin: 0 0.75rem; }
     .team { border-radius: var(--rs-size-border-radius); box-shadow: var(--rs-size-box-shadow); background: var(--rs-button-bg-color); padding: 1rem; }
     .team-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; margin-inline: 0.25rem; }
-    .team.away .team-header { flex-direction: row-reverse; text-align: right; }
+    .away .team-header { flex-direction: row-reverse; text-align: right; }
     .team-header rs-responsive-image { width: 14px; height: 14px; flex-shrink: 0; }
-    .team-header .team-name { flex: 1; font-weight: 600; font-size: var(--rs-font-size-body-2); }
-    .team-header .formation { @apply text-rs-font-size-body-2; }
+    .team-name { flex: 1; font-weight: 600; }
+    .team-name, .formation { font-size: var(--rs-font-size-body-2); }
     .pitch {
       --pitch-line-color: rgb(255 255 255 / 45%);
       container-type: inline-size;
@@ -107,20 +109,20 @@ const POSITION_LABELS: Record<string, string> = {
       transform: translateY(-50%);
     }
 
-    .team.away .pitch::after {
+    .away .pitch::after {
       right: auto;
       left: calc(0.5rem - 2.25rem);
       clip-path: inset(0 0 0 50%);
-      transform: translateY(-50%);
     }
 
     .pitch-markings {
+      --corner-arc: transparent 0.5rem, var(--pitch-line-color) 0.5rem, var(--pitch-line-color) calc(0.5rem + 1px), transparent calc(0.5rem + 1px);
       position: absolute;
       inset: 0.5rem;
       pointer-events: none;
       background:
-        radial-gradient(circle at top left, transparent 0.5rem, var(--pitch-line-color) 0.5rem, var(--pitch-line-color) calc(0.5rem + 1px), transparent calc(0.5rem + 1px)) top left / 1rem 1rem no-repeat,
-        radial-gradient(circle at bottom left, transparent 0.5rem, var(--pitch-line-color) 0.5rem, var(--pitch-line-color) calc(0.5rem + 1px), transparent calc(0.5rem + 1px)) bottom left / 1rem 1rem no-repeat;
+        radial-gradient(circle at top left, var(--corner-arc)) top left / 1rem 1rem no-repeat,
+        radial-gradient(circle at bottom left, var(--corner-arc)) bottom left / 1rem 1rem no-repeat;
     }
 
     .pitch-markings::before {
@@ -139,28 +141,19 @@ const POSITION_LABELS: Record<string, string> = {
       border-left: 0;
     }
 
-    .team.away .pitch { flex-direction: row-reverse; }
-    .team.away .pitch-markings { transform: scaleX(-1); }
+    .away .pitch { flex-direction: row-reverse; }
+    .away .pitch-markings { transform: scaleX(-1); }
     .formation-row { @apply relative flex min-w-0 flex-1 flex-col justify-around; }
     .pitch-player { @apply min-w-0 text-center; font-size: clamp(0.625rem, 2.8cqw, 0.8rem); line-height: 1.1; }
     .pitch-player-name { @apply font-medium; display: -webkit-box; overflow: hidden; overflow-wrap: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .number { @apply grid place-items-center rounded-full font-bold; width: clamp(1.2rem, 6cqw, 1.65rem); height: clamp(1.2rem, 6cqw, 1.65rem); border: 2px solid var(--kit-border, var(--kit-primary, white)); background: var(--kit-primary, white); color: var(--kit-number, #174c30); }
     .pitch-number { @apply relative mx-auto mb-1 block w-fit; }
     .pitch-captain { position: absolute; z-index: 1; top: -0.2rem; right: -0.35rem; display: grid; width: 1rem; height: 1rem; place-items: center; border: 1px solid #174c30; border-radius: 50%; background: #f3cb4d; color: #292000; font-size: 0.6rem; font-weight: 700; }
-    .list-heading { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0.5rem 0.75rem; }
-    .list-heading h4 { display: flex; flex-shrink: 0; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.95rem; font-weight: 500; text-transform: uppercase; font-style: italic; letter-spacing: 0.04em; }
-    .list-heading-marker { display: flex; flex-shrink: 0; gap: 0.2rem; transform: skewX(-16deg); }
-    .list-heading-marker::before, .list-heading-marker::after { display: block; width: 2px; height: 12px; background: var(--rs-color-primary); content: ''; }
-    .list-heading-marker::before { opacity: 0.6; }
-    .list-heading-divider { height: 1px; min-width: 0.75rem; flex: 1; background: var(--rs-border-color-2); }
-    .list-heading-count { flex-shrink: 0; color: var(--rs-color-text-muted); font-size: 0.75rem; }
     @media (max-width: 480px) {
       .teams { gap: 0.75rem; margin: 0 0.5rem; }
       .team { padding: 0.75rem; }
       .team-header { gap: 0.5rem; margin-bottom: 0.75rem; font-size: 0.9rem; }
       .pitch { gap: 0.25rem; padding: 0.75rem 0.35rem; }
-      .list-heading { gap: 0.5rem; margin-top: 1.25rem; }
-      .list-heading h4 { font-size: 0.85rem; }
     }
     @media (min-width: 768px) { .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   `,
@@ -225,15 +218,10 @@ const POSITION_LABELS: Record<string, string> = {
           </div>
           }
         </div>
-        <div class="list-heading">
-          <h4>
-            <span class="list-heading-marker" aria-hidden="true"></span>Startelf
-          </h4>
-          <span class="list-heading-divider" aria-hidden="true"></span>
-          <span class="list-heading-count"
-            >{{ team.lineup.startXI.length }} Spieler</span
-          >
-        </div>
+        <rs-lineup-list-heading
+          label="Startelf"
+          [count]="team.lineup.startXI.length"
+        />
         @for (entry of team.lineup.startXI; track entry.player.id ?? $index) {
         <ng-container
           *ngTemplateOutlet="
@@ -246,16 +234,10 @@ const POSITION_LABELS: Record<string, string> = {
           "
         />
         } @if (team.lineup.substitutes.length) {
-        <div class="list-heading">
-          <h4>
-            <span class="list-heading-marker" aria-hidden="true"></span
-            >Auswechselspieler
-          </h4>
-          <span class="list-heading-divider" aria-hidden="true"></span>
-          <span class="list-heading-count"
-            >{{ team.lineup.substitutes.length }} Spieler</span
-          >
-        </div>
+        <rs-lineup-list-heading
+          label="Auswechselspieler"
+          [count]="team.lineup.substitutes.length"
+        />
         @for (entry of team.lineup.substitutes; track entry.player.id ?? $index)
         {
         <ng-container

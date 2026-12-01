@@ -17,7 +17,7 @@ import {
   buildEventTimeline,
   type EventTimelineBoundary,
   isPenaltyShootoutEvent,
-} from '../../../../../utils/event-timeline.helper';
+} from '../../../../../utils';
 
 import { MatchEventComponent } from './components';
 import { TimeTotalPipe } from './pipes';
@@ -44,8 +44,9 @@ const TIMELINE_BOUNDARIES: Record<
   styles: `
     :host {
       @apply flex flex-col
-        bg-rs-button-bg rounded-rs shadow-rs
+        bg-rs-button-bg rounded-rs
         mx-3 mb-3 mt-rs1 gap-4 py-rs1;
+      box-shadow: var(--rs-size-box-shadow);
     }
 
     .timeline { @apply relative flex flex-col gap-4; }
@@ -54,7 +55,8 @@ const TIMELINE_BOUNDARIES: Record<
 
     .timeline::before {
       content: '';
-      @apply absolute bottom-0 left-1/2 top-0 w-px -translate-x-1/2;
+      @apply absolute bottom-0 left-1/2 top-0 w-px;
+      transform: translateX(-50%);
       background-color: var(--mat-sys-outline-variant);
       pointer-events: none;
       z-index: 0;
@@ -74,14 +76,8 @@ const TIMELINE_BOUNDARIES: Record<
       content: '';
       @apply absolute inset-0 rounded-full;
       background-color: var(--mat-sys-surface);
-      box-shadow: rgba(0, 0, 0, 0.3) 0px 2px 4px 0px inset;
+      box-shadow: var(--rs-size-box-shadow) inset;
       z-index: 1;
-    }
-
-    @media (prefers-color-scheme: light) {
-      .event-icon::after {
-        box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 4px 0px inset;
-      }
     }
 
     .event-icon > :not(.event-team-line) { @apply relative z-10; }
@@ -90,7 +86,8 @@ const TIMELINE_BOUNDARIES: Record<
     .away-event .away-score { @apply font-bold; }
 
     .event-team-line {
-      @apply absolute top-1/2 h-px w-3 -translate-y-1/2;
+      @apply absolute top-1/2 h-px w-3;
+      transform: translateY(-50%);
       background-color: var(--mat-sys-outline-variant);
       z-index: 0;
     }

@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Component, input, type Signal, signal } from '@angular/core';
 import {
   type ComponentFixture,
@@ -117,9 +117,16 @@ describe('OverviewContentComponent', () => {
     standingsError.set(null);
     hasStandingsDataForSelectedDay.set(false);
 
+    // Component tests render on the client and do not have an SSR response to hydrate.
+    const testDocument = document.implementation.createHTMLDocument();
+    testDocument.body.setAttribute('ngcm', '');
+
     await TestBed.configureTestingModule({
       imports: [OverviewContentComponent],
-      providers: [provideClientHydration(withIncrementalHydration())],
+      providers: [
+        { provide: DOCUMENT, useValue: testDocument },
+        provideClientHydration(withIncrementalHydration()),
+      ],
     })
       .overrideComponent(OverviewContentComponent, {
         set: {

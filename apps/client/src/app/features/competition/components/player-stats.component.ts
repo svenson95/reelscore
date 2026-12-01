@@ -41,14 +41,7 @@ import { getAssistProviders, getGoalScorers } from '../utils';
     .stat-value {
       @apply flex size-8 shrink-0 items-center justify-center rounded-full text-rs-font-size-body-2 font-semibold;
       background-color: var(--mat-sys-surface);
-
-      @media (prefers-color-scheme: dark) {
-        box-shadow: rgba(0, 0, 0, 0.3) 0px 2px 4px 0px inset;
-      }
-
-      @media (prefers-color-scheme: light) {
-        box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 4px 0px inset;
-      }
+      box-shadow: var(--rs-size-box-shadow) inset;
     }
   `,
   template: `

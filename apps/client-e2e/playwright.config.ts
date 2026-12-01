@@ -3,6 +3,8 @@ import { nxE2EPreset } from '@nx/playwright/preset';
 import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
+const reuseExistingServer =
+  !process.env['CI'] && process.env['E2E_REUSE_SERVERS'] === 'true';
 
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src' }),
@@ -18,14 +20,14 @@ export default defineConfig({
     {
       command: 'npx nx run api:serve:development',
       url: 'http://localhost:3333',
-      reuseExistingServer: !process.env['CI'],
+      reuseExistingServer,
       cwd: workspaceRoot,
       timeout: 120_000,
     },
     {
       command: 'npx nx run client:serve:development',
       url: baseURL,
-      reuseExistingServer: !process.env['CI'],
+      reuseExistingServer,
       cwd: workspaceRoot,
       timeout: 120_000,
     },
