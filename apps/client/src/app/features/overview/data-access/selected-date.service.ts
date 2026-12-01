@@ -39,7 +39,6 @@ export class SelectedDateService {
     const dateString = url.split('/')[1];
     const isValidDate = /^\d{4}-\d{2}-\d{2}$/.test(dateString);
     if (!isValidDate) {
-      console.warn(`Invalid or missing date in URL: ${dateString}`);
       return getTodayDateString();
     }
     return dateString;

@@ -221,6 +221,11 @@ Then run the browser tests with the API on port `3333`:
 API_PORT=3333 npx nx e2e client-e2e --project=chromium
 ```
 
+Playwright starts fresh API and client servers by default, so ports `3333` and
+`4200` must be free. To deliberately reuse servers that are already running
+locally, set `E2E_REUSE_SERVERS=true`; those servers may be running a different
+workspace version. CI always starts fresh servers.
+
 ## Code Quality
 
 Run linting for a project:

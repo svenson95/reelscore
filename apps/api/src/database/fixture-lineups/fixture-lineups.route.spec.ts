@@ -17,8 +17,12 @@ app.use(
     error: Error,
     _req: express.Request,
     res: express.Response,
-    _next: express.NextFunction
+    next: express.NextFunction
   ) => {
+    if (res.headersSent) {
+      return next(error);
+    }
+
     res.status(500).json({ message: error.message });
   }
 );

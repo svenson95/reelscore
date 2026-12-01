@@ -20,7 +20,7 @@ import {
   buildEventTimeline,
   type EventTimelineBoundary,
   isPenaltyShootoutEvent,
-} from '../../../utils/event-timeline.helper';
+} from '../../../utils';
 
 type MatchHighlightItem =
   | HighlightEvent

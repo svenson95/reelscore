@@ -32,15 +32,16 @@ describe('SelectedDateService', () => {
     expect(service.selectedDay()).toBe('2026-08-15');
   });
 
-  it('should use today when the URL does not contain a valid date', () => {
-    jest.spyOn(console, 'warn').mockImplementation();
+  it.each(['/', '/overview', '/assets'])(
+    'uses today for a non-date URL: %s',
+    (url) => {
+      window.history.replaceState({}, '', url);
 
-    window.history.replaceState({}, '', '/overview');
+      service = TestBed.inject(SelectedDateService);
 
-    service = TestBed.inject(SelectedDateService);
-
-    expect(service.selectedDay()).toBe(getTodayDateString());
-  });
+      expect(service.selectedDay()).toBe(getTodayDateString());
+    }
+  );
 
   it('should initialize selected day from the server request URL', () => {
     TestBed.overrideProvider(REQUEST, {
