@@ -29,6 +29,10 @@ import { FixtureLineupPlayerComponent } from './fixture-lineup-player.component'
 import { LineupColorsDirective } from './lineup-colors.directive';
 import { LineupListHeadingComponent } from './lineup-list-heading.component';
 
+function hasPlayerDetails({ player }: LineupDTO['startXI'][number]): boolean {
+  return player?.id != null || !!player?.name?.trim() || player?.number != null;
+}
+
 type FormationRow = { key: string; players: LineupPlayer[] };
 
 const PLAYER_IMAGE_BASE_URL = 'https://media.api-sports.io/football/players/';
@@ -171,7 +175,7 @@ const POSITION_LABELS: Record<string, string> = {
     }
     <div class="teams">
       @for (team of teams(); track team.lineup.team.id ?? $index) {
-      <section class="team" [class.away]="$index === 1">
+      <section class="team" [class.away]="team.away">
         <header class="team-header">
           <rs-responsive-image
             [source]="team.logo"
@@ -185,6 +189,7 @@ const POSITION_LABELS: Record<string, string> = {
           </span>
           <span class="formation">{{ team.lineup.formation }}</span>
         </header>
+        @if (team.rows.length) {
         <div class="pitch" aria-label="Startaufstellung">
           <span class="pitch-markings" aria-hidden="true"></span>
           @for (row of team.rows; track row.key) {
@@ -218,6 +223,7 @@ const POSITION_LABELS: Record<string, string> = {
           </div>
           }
         </div>
+        } @if (team.lineup.startXI.length) {
         <rs-lineup-list-heading
           label="Startelf"
           [count]="team.lineup.startXI.length"
@@ -233,7 +239,7 @@ const POSITION_LABELS: Record<string, string> = {
             }
           "
         />
-        } @if (team.lineup.substitutes.length) {
+        } } @if (team.lineup.substitutes.length) {
         <rs-lineup-list-heading
           label="Auswechselspieler"
           [count]="team.lineup.substitutes.length"
@@ -295,17 +301,22 @@ export class FixtureLineupsComponent {
 
   protected readonly teams = computed(() => {
     const data = this.data();
-    return (data?.lineups ?? []).map((lineup) => {
+    return (data?.lineups ?? []).flatMap((lineup, index) => {
+      const startXI = lineup.startXI?.filter(hasPlayerDetails) ?? [];
+      const substitutes = lineup.substitutes?.filter(hasPlayerDetails) ?? [];
+      if (!startXI.length && !substitutes.length) return [];
+
       const teamId = lineup.team.id;
       const statistics = data?.playerStatistics.find(
         (team) => team.team.id === teamId
       );
 
       return {
-        lineup,
+        lineup: { ...lineup, startXI, substitutes },
+        away: index === 1,
         logo: teamId === null ? '' : getTeamLogo(teamId, 14),
         logoSet: teamId === null ? undefined : getTeamLogoSrcSet(teamId, 14),
-        rows: this.formationRows(lineup),
+        rows: startXI.length ? this.formationRows(lineup) : [],
         statistics,
         captainIds: new Set(
           statistics?.players
@@ -351,7 +362,9 @@ export class FixtureLineupsComponent {
   private formationRows(lineup: LineupDTO): FormationRow[] {
     const rows = new Map<string, LineupPlayer[]>();
     for (const { player } of lineup.startXI) {
-      const row = player.grid?.split(':')[0] ?? '?';
+      if (!player?.grid || !/^[1-9]\d*:[1-9]\d*$/.test(player.grid)) return [];
+
+      const row = player.grid.split(':')[0];
       const players = rows.get(row) ?? [];
       players.push(player);
       rows.set(row, players);
