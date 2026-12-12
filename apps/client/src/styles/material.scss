@@ -308,6 +308,10 @@ mat-optgroup.mat-mdc-optgroup .mat-mdc-option:not(.mat-mdc-option-multiple) {
 .mat-datepicker-content {
   touch-action: pan-x pan-y;
 
+  &:has(.overview-date-picker) {
+    background-color: var(--rs-color-surface-2);
+  }
+
   mat-calendar.mat-calendar {
     height: 368px;
 
