@@ -5,7 +5,6 @@ import { getTodayDateString } from '@reelscore-sdk/helpers';
 import { WeekFixturesStore } from '@app/core';
 import { getFixtureStatusState, RefreshRegistryService } from '@app/shared';
 
-import { WeekStandingsStore } from '../state';
 import { getSelectedDayData } from '../utils';
 
 import { DateNavigationService } from './date-navigation.service';
@@ -16,7 +15,6 @@ export class OverviewRefreshService {
   private readonly refreshRegistry = inject(RefreshRegistryService);
 
   private readonly weekFixturesStore = inject(WeekFixturesStore);
-  private readonly weekStandingsStore = inject(WeekStandingsStore);
 
   private readonly selectedDateService = inject(SelectedDateService);
   private readonly dateNavigationService = inject(DateNavigationService);
@@ -54,10 +52,7 @@ export class OverviewRefreshService {
   });
 
   private readonly canRefresh = computed(
-    () =>
-      this.isTodaySelected() &&
-      !this.weekFixturesStore.isPending() &&
-      !this.weekStandingsStore.isPending()
+    () => this.isTodaySelected() && !this.weekFixturesStore.isPending()
   );
 
   init(): void {
@@ -82,7 +77,6 @@ export class OverviewRefreshService {
     const date = this.selectedDateService.selectedDay();
 
     this.weekFixturesStore.loadWeekFixtures(date, true);
-    this.weekStandingsStore.loadWeekStandings(date, true);
 
     this.updateTodayIfNeeded();
   }

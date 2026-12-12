@@ -210,7 +210,7 @@ describe('OverviewRefreshService', () => {
   });
 
   describe('refresh availability', () => {
-    it('should allow refresh when fixtures and standings are not pending', () => {
+    it('should allow refresh when fixtures are ready', () => {
       service.init();
 
       expect(getTarget().canRefresh()).toBe(true);
@@ -232,20 +232,20 @@ describe('OverviewRefreshService', () => {
       expect(getTarget().canRefresh()).toBe(false);
     });
 
-    it('should prevent refresh while standings are loading', () => {
+    it('should allow fixture refresh while standings are loading', () => {
       service.init();
 
       standingsLoading.set(true);
 
-      expect(getTarget().canRefresh()).toBe(false);
+      expect(getTarget().canRefresh()).toBe(true);
     });
 
-    it('should prevent refresh while standings are refreshing', () => {
+    it('should allow fixture refresh while standings are refreshing', () => {
       service.init();
 
       standingsRefreshing.set(true);
 
-      expect(getTarget().canRefresh()).toBe(false);
+      expect(getTarget().canRefresh()).toBe(true);
     });
 
     it('should prevent refresh when today is not selected', () => {
@@ -258,7 +258,7 @@ describe('OverviewRefreshService', () => {
   });
 
   describe('refresh', () => {
-    it('should reload fixtures and standings for the selected day', async () => {
+    it('should refresh only fixtures for the selected day', async () => {
       service.init();
 
       await getTarget().refresh();
@@ -268,10 +268,7 @@ describe('OverviewRefreshService', () => {
         true
       );
 
-      expect(weekStandingsStoreMock.loadWeekStandings).toHaveBeenCalledWith(
-        testDate,
-        true
-      );
+      expect(weekStandingsStoreMock.loadWeekStandings).not.toHaveBeenCalled();
     });
   });
 
