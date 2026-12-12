@@ -168,16 +168,15 @@ const EXTERNAL_MODULES = [
 
       <mat-button-toggle-group
         hideSingleSelectionIndicator
-        [value]="selectedDay()"
+        [value]="activeDayIndex()"
         [style.--active-day-index]="activeDayIndex()"
         [style.--day-count]="weekdays().length"
-        (valueChange)="toggleValueChange($event)"
       >
         @for (day of weekdays(); track $index) {
         <mat-button-toggle
           [disabled]="isLoading()"
-          [value]="day"
-          [checked]="day === selectedDay()"
+          [value]="$index"
+          (change)="toggleValueChange(day)"
           [class.is-today]="day | isToday"
         >
           {{ day | date : 'ccc' }}
