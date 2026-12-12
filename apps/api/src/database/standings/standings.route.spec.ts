@@ -4,11 +4,15 @@ import request from 'supertest';
 import { StandingsController } from './standings.controller';
 import { standings } from './standings.route';
 
+const mockGetByCompetitionAndDate = jest.fn();
+const mockGetTopFive = jest.fn();
+const mockGetFixtureStandings = jest.fn();
+
 jest.mock('./standings.controller', () => ({
   StandingsController: jest.fn().mockImplementation(() => ({
-    getByCompetitionAndDate: jest.fn().mockResolvedValue(null),
-    getTopFive: jest.fn().mockResolvedValue(null),
-    getFixtureStandings: jest.fn().mockResolvedValue(null),
+    getByCompetitionAndDate: mockGetByCompetitionAndDate,
+    getTopFive: mockGetTopFive,
+    getFixtureStandings: mockGetFixtureStandings,
   })),
 }));
 
@@ -18,6 +22,9 @@ app.use(standings);
 describe('Standings routes', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGetByCompetitionAndDate.mockResolvedValue(null);
+    mockGetTopFive.mockResolvedValue([]);
+    mockGetFixtureStandings.mockResolvedValue(null);
   });
 
   it('rejects standings-by-id requests without a date', async () => {
@@ -55,9 +62,25 @@ describe('Standings routes', () => {
       .query({ date: '2026-10-03' })
       .expect(200);
 
-    expect(response.body).toHaveLength(7);
+    expect(response.body).toEqual([[], [], [], [], [], [], []]);
     expect(StandingsController).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ['/standings-by-id', mockGetByCompetitionAndDate],
+    ['/start-top-five', mockGetTopFive],
+    ['/match-standings', mockGetFixtureStandings],
+  ] as const)(
+    'passes unexpected errors from %s to the error handler',
+    async (path, loadStandings) => {
+      loadStandings.mockRejectedValueOnce(new Error('Database unavailable'));
+
+      await request(app)
+        .get(path)
+        .query({ competition: '39', date: '2026-10-03', teamIds: '1,2' })
+        .expect(500);
+    }
+  );
 
   it.each([{ date: '2026-10-03' }, { teamIds: '1,2' }])(
     'rejects match-standings requests with missing query fields',

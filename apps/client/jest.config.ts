@@ -20,6 +20,7 @@ module.exports = {
     'src/app/features/match/data-access/http/fixture-lineups.service.ts',
     'src/app/features/match/state/fixture-lineups.store.ts',
     'src/app/features/overview/components/content/content.component.ts',
+    'src/app/features/overview/components/date-bar/date-picker.component.ts',
     'src/app/features/overview/data-access/date-navigation.service.ts',
     'src/app/features/overview/data-access/selected-date.service.ts',
     'src/app/shared/data-access/startup/startup.service.ts',

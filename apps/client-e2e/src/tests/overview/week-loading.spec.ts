@@ -10,6 +10,9 @@ test.describe('Overview Page', () => {
   }) => {
     await page.setViewportSize({ width: 375, height: 667 });
 
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+
     const overviewPage = new OverviewPage(page);
 
     await overviewPage.goto('2026-08-18');
@@ -76,6 +79,10 @@ test.describe('Overview Page', () => {
     );
 
     expect(extraSpaceBelowEmptyState).toBeLessThanOrEqual(1);
+    await expect(overviewPage.root.locator('.tab-content:visible')).toHaveCount(
+      1
+    );
+    expect(pageErrors).toEqual([]);
   });
 
   test('shows loading states while switching to an uncached week', async ({

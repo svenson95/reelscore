@@ -16,6 +16,25 @@ import type {
 
 import { StandingsService } from './standings.service';
 
+function getStandingsSeason(
+  competitionId: CompetitionId,
+  date: string
+): CompetitionSeason | null {
+  try {
+    return getSeason(competitionId, date);
+  } catch (error) {
+    // The SDK reports an unsupported season with an untyped Error.
+    if (
+      error instanceof Error &&
+      /^Unsupported competition season: \d+$/.test(error.message)
+    ) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
 export class StandingsController {
   constructor(
     private readonly standingsService: StandingsReader = new StandingsService()
@@ -25,7 +44,8 @@ export class StandingsController {
     id: CompetitionId,
     date: string
   ): Promise<StandingsDTO | null> {
-    const season = getSeason(id, date);
+    const season = getStandingsSeason(id, date);
+    if (season === null) return null;
 
     return this.findLatestStandingsBySeason(id, season, date);
   }
@@ -73,7 +93,8 @@ export class StandingsController {
     date: string
   ): Promise<StandingsDTO | null> {
     const [homeId, awayId] = teamIds.split(',').map(Number);
-    const season = getSeason(leagueId, date);
+    const season = getStandingsSeason(leagueId, date);
+    if (season === null) return null;
 
     const standings = await this.findLatestStandingsBySeason(
       leagueId,

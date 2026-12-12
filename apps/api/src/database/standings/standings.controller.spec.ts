@@ -1,3 +1,4 @@
+import { COMPETITION_ID, SEASONS } from '@reelscore-sdk/constants';
 import type { StandingRanks, StandingsDTO } from '@reelscore-sdk/models';
 
 import {
@@ -6,6 +7,49 @@ import {
 } from './standings.controller';
 
 describe(StandingsController.name, () => {
+  const lastSupportedSeason = Math.max(...SEASONS);
+  const followingYear = lastSupportedSeason + 1;
+
+  it('returns an empty top five for a season the SDK does not yet support', async () => {
+    const reader = createStandingsReader();
+    const controller = new StandingsController(reader);
+
+    const standings = await controller.getTopFive(`${followingYear}-07-01`);
+
+    expect(standings).toEqual([]);
+    expect(reader.findByFilter).not.toHaveBeenCalled();
+  });
+
+  it('still loads the previous season for a date before July', async () => {
+    const reader = createStandingsReader();
+    const controller = new StandingsController(reader);
+
+    const standings = await controller.getByCompetitionAndDate(
+      COMPETITION_ID.GERMANY_BUNDESLIGA,
+      `${followingYear}-06-30`
+    );
+
+    expect(standings).not.toBeNull();
+    expect(reader.findByFilter).toHaveBeenCalledWith(
+      expect.objectContaining({ 'league.season': lastSupportedSeason }),
+      { sort: { updatedAt: -1 } }
+    );
+  });
+
+  it('returns no match standings for an unsupported season', async () => {
+    const reader = createStandingsReader();
+    const controller = new StandingsController(reader);
+
+    const standings = await controller.getFixtureStandings(
+      '100,101',
+      COMPETITION_ID.GERMANY_BUNDESLIGA,
+      `${followingYear}-07-01`
+    );
+
+    expect(standings).toBeNull();
+    expect(reader.findByFilter).not.toHaveBeenCalled();
+  });
+
   it('passes only the conference source tables to the frontend for MLS fixtures', async () => {
     const reader = createStandingsReader();
     const controller = new StandingsController(reader);

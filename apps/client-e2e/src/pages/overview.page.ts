@@ -47,12 +47,12 @@ export class OverviewPage {
   async selectDate(day: number): Promise<void> {
     await this.selectedDate.click();
 
-    const calendar = this.page.locator('mat-datepicker-content');
+    const calendar = this.page.getByRole('dialog', { name: 'Datum auswählen' });
 
     await expect(calendar).toBeVisible();
 
     await calendar
-      .locator('.mat-calendar-body-cell')
+      .locator('button[data-date]')
       .filter({ hasText: new RegExp(String.raw`^\s*${day}\s*$`) })
       .click();
   }

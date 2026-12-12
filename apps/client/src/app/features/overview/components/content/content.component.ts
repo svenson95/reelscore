@@ -208,9 +208,14 @@ export class OverviewContentComponent {
     event: AnimationEvent,
     panelIndex: number
   ): void {
+    // Angular prefixes component-scoped keyframe names.
+    const isSlideOut =
+      event.animationName === 'overview-slide-out' ||
+      event.animationName.endsWith('_overview-slide-out');
+
     if (
       event.target === event.currentTarget &&
-      event.animationName === 'overview-slide-out' &&
+      isSlideOut &&
       this.leavingPanel() === panelIndex
     ) {
       this.leavingPanel.set(null);
