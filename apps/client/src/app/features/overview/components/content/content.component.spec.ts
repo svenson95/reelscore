@@ -401,28 +401,32 @@ describe('OverviewContentComponent', () => {
     expect(component.hasDataForSelectedDay()).toBe(false);
   });
 
-  it('clears the outgoing panel after its slide-out animation ends', () => {
-    const fixture = TestBed.createComponent(OverviewContentComponent);
+  it.each(['overview-slide-out', '_ngcontent-ng-c1_overview-slide-out'])(
+    'clears the outgoing panel after the %s animation ends',
+    (animationName) => {
+      const fixture = TestBed.createComponent(OverviewContentComponent);
 
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    selectedDay.set('2026-10-02');
-    tabIndex.set(1);
-    fixture.detectChanges();
+      selectedDay.set('2026-10-02');
+      tabIndex.set(1);
+      fixture.detectChanges();
 
-    const outgoingPanel = fixture.debugElement.queryAll(
-      By.css('.tab-content')
-    )[0].nativeElement as HTMLDivElement;
+      const outgoingPanel = fixture.debugElement.queryAll(
+        By.css('.tab-content')
+      )[0].nativeElement as HTMLDivElement;
 
-    expect(outgoingPanel.classList).toContain('slide-out');
+      expect(outgoingPanel.classList).toContain('slide-out');
 
-    const animationEnd = new Event('animationend', { bubbles: true });
-    Object.defineProperty(animationEnd, 'animationName', {
-      value: 'overview-slide-out',
-    });
-    outgoingPanel.dispatchEvent(animationEnd);
-    fixture.detectChanges();
+      const animationEnd = new Event('animationend', { bubbles: true });
+      Object.defineProperty(animationEnd, 'animationName', {
+        value: animationName,
+      });
+      outgoingPanel.dispatchEvent(animationEnd);
+      fixture.detectChanges();
 
-    expect(outgoingPanel.classList).not.toContain('slide-out');
-  });
+      expect(outgoingPanel.classList).not.toContain('slide-out');
+      expect(outgoingPanel.style.display).toBe('none');
+    }
+  );
 });

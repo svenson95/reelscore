@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -6,22 +5,15 @@ import type { StandingRanks } from '@reelscore-sdk/models';
 
 import { EXAMPLE_STANDINGS } from '@testing/client';
 
-import { BreakpointObserverService } from '../data-access';
-
 import { StandingsTableComponent } from './standings-table.component';
 
 describe('StandingsTableComponent', () => {
-  const isMobile = signal(false);
   let fixture: ComponentFixture<StandingsTableComponent>;
 
   beforeEach(async () => {
-    isMobile.set(false);
     await TestBed.configureTestingModule({
       imports: [StandingsTableComponent],
-      providers: [
-        provideRouter([]),
-        { provide: BreakpointObserverService, useValue: { isMobile } },
-      ],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StandingsTableComponent);
@@ -127,23 +119,14 @@ describe('StandingsTableComponent', () => {
     expect(rank.goalsDiff).toBe(-4);
   });
 
-  it('hides only the goal difference on mobile and restores it on desktop', () => {
+  it('includes goal difference in the table markup', () => {
     fixture.detectChanges();
-    const desktopCells = cells();
 
     expect(element().querySelectorAll('th')).toHaveLength(8);
-
-    isMobile.set(true);
-    fixture.detectChanges();
-
-    expect(element().querySelectorAll('th')).toHaveLength(7);
-    expect(element().querySelector('.mat-column-goalDifference')).toBeNull();
-    expect(cells()).toEqual(desktopCells.filter((_, index) => index !== 6));
-
-    isMobile.set(false);
-    fixture.detectChanges();
-
-    expect(cells()).toEqual(desktopCells);
+    expect(query('th.mat-column-goalDifference').textContent?.trim()).toBe(
+      'TD'
+    );
+    expect(query('td.mat-column-goalDifference')).toBeTruthy();
   });
 
   it('uses the competition name unless a non-empty header is supplied', () => {

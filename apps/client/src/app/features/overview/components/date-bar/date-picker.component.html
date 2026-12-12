@@ -1,0 +1,156 @@
+<button
+  #trigger
+  #origin="cdkOverlayOrigin"
+  cdkOverlayOrigin
+  mat-flat-button
+  type="button"
+  class="date-trigger"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="isOpen()"
+  [disabled]="isLoading()"
+  (click)="openCalendar()"
+>
+  <mat-icon>calendar_today</mat-icon>
+  <span data-testid="selected-date">
+    {{ selectedDate() | date : 'dd.MM.yy' : 'UTC' }}
+  </span>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="overlayPositions"
+  cdkConnectedOverlayTransformOriginOn=".calendar-panel"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayDisableClose]="true"
+  [cdkConnectedOverlayUsePopover]="null"
+  (backdropClick)="closeCalendar()"
+  (detach)="closeCalendar()"
+  (overlayKeydown)="handleOverlayKeydown($event)"
+>
+  <dialog
+    #panel
+    class="calendar-panel"
+    open
+    aria-modal="true"
+    aria-label="Datum auswählen"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <header class="calendar-header">
+      <div class="calendar-field">
+        <button
+          type="button"
+          class="calendar-step"
+          data-direction="previous"
+          aria-label="Vorheriger Monat"
+          [disabled]="!navigation().previousMonth"
+          (click)="stepMonth(-1)"
+        ></button>
+        <label>
+          <span class="sr-only">Monat</span>
+          <select
+            #monthSelect
+            name="month"
+            (change)="selectMonth(monthSelect.value)"
+          >
+            @for (option of months(); track option.index) {
+            <option
+              [value]="option.index"
+              [selected]="option.index === month()"
+              [disabled]="!option.available"
+            >
+              {{ option.label }}
+            </option>
+            }
+          </select>
+        </label>
+        <button
+          type="button"
+          class="calendar-step"
+          data-direction="next"
+          aria-label="Nächster Monat"
+          [disabled]="!navigation().nextMonth"
+          (click)="stepMonth(1)"
+        ></button>
+      </div>
+
+      <div class="calendar-field">
+        <button
+          type="button"
+          class="calendar-step"
+          data-direction="previous"
+          aria-label="Vorheriges Jahr"
+          [disabled]="!navigation().previousYear"
+          (click)="stepYear(-1)"
+        ></button>
+        <label>
+          <span class="sr-only">Jahr</span>
+          <select
+            #yearSelect
+            name="year"
+            (change)="selectYear(yearSelect.value)"
+          >
+            @for (option of years(); track option) {
+            <option [value]="option" [selected]="option === year()">
+              {{ option }}
+            </option>
+            }
+          </select>
+        </label>
+        <button
+          type="button"
+          class="calendar-step"
+          data-direction="next"
+          aria-label="Nächstes Jahr"
+          [disabled]="!navigation().nextYear"
+          (click)="stepYear(1)"
+        ></button>
+      </div>
+    </header>
+
+    <table
+      class="calendar-grid"
+      role="grid"
+      [attr.aria-label]="monthLabel() + ' ' + year()"
+    >
+      <thead>
+        <tr>
+          @for (weekday of weekdays; track weekday) {
+          <th scope="col">{{ weekday }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (week of weeks(); track $index) {
+        <tr>
+          @for (day of week; track $index) { @if (day) {
+          <td [attr.aria-selected]="day.value === selectedDay()">
+            <button
+              type="button"
+              class="calendar-day"
+              [attr.aria-label]="day.label"
+              [attr.aria-current]="day.value === today() ? 'date' : null"
+              [attr.data-date]="day.value"
+              [attr.tabindex]="day.value === activeDay() ? 0 : -1"
+              [attr.cdkFocusInitial]="day.value === activeDay() ? '' : null"
+              [disabled]="!day.available"
+              (click)="selectDay(day.value)"
+              (keydown)="handleGridKeydown($event)"
+            >
+              {{ day.number }}
+            </button>
+          </td>
+          } @else {
+          <td></td>
+          } }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </dialog>
+</ng-template>

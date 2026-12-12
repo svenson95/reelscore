@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject,
   input,
   Pipe,
 } from '@angular/core';
@@ -17,7 +16,6 @@ import type {
   StandingsPlayed,
 } from '@reelscore-sdk/models';
 
-import { BreakpointObserverService } from '../data-access';
 import { NameLabelPipe, TeamNamePipe } from '../pipes';
 import {
   getCompetitionLogo,
@@ -63,12 +61,6 @@ const DISPLAYED_COLUMNS = [
   'goalDifference',
   'points',
 ] as const;
-
-type StandingsColumn = (typeof DISPLAYED_COLUMNS)[number];
-
-const MOBILE_COLUMNS: readonly StandingsColumn[] = DISPLAYED_COLUMNS.filter(
-  (column) => column !== 'goalDifference'
-);
 
 @Component({
   selector: 'rs-standings-table',
@@ -121,6 +113,11 @@ const MOBILE_COLUMNS: readonly StandingsColumn[] = DISPLAYED_COLUMNS.filter(
       &.number-column, &.points-column {
         @apply w-[25px] lg:w-[30px] text-center;
       }
+    }
+
+    /* Keep the same table cells on the server and during hydration. */
+    .mat-column-goalDifference {
+      @apply hidden xs:table-cell;
     }
 
     .name-wrapper {
@@ -201,14 +198,12 @@ const MOBILE_COLUMNS: readonly StandingsColumn[] = DISPLAYED_COLUMNS.filter(
         </td>
       </ng-container>
 
-      @if (!isMobile()) {
       <ng-container matColumnDef="goalDifference">
         <th mat-header-cell *matHeaderCellDef class="number-column">TD</th>
         <td mat-cell *matCellDef="let element" class="number-column">
           {{ element.goalDifference }}
         </td>
       </ng-container>
-      }
 
       <ng-container matColumnDef="points">
         <th mat-header-cell *matHeaderCellDef class="points-column">Pkt</th>
@@ -217,7 +212,6 @@ const MOBILE_COLUMNS: readonly StandingsColumn[] = DISPLAYED_COLUMNS.filter(
         </td>
       </ng-container>
 
-      @let columns = this.columns();
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
     </table>
@@ -228,9 +222,7 @@ export class StandingsTableComponent {
   readonly league = input.required<StandingsLeague>();
   readonly header = input<string>();
 
-  private readonly breakpoint = inject(BreakpointObserverService);
-
-  readonly isMobile = this.breakpoint.isMobile;
+  protected readonly columns = DISPLAYED_COLUMNS;
 
   readonly type = computed<StandingsType>(() => {
     switch (this.header()) {
@@ -260,10 +252,6 @@ export class StandingsTableComponent {
     const competition = SELECT_COMPETITION_DATA_FLAT.find((c) => c.id === id);
     return competition ? ['/', 'competition', competition.url] : ['/'];
   });
-
-  readonly columns = computed<readonly StandingsColumn[]>(() =>
-    this.isMobile() ? MOBILE_COLUMNS : DISPLAYED_COLUMNS
-  );
 
   readonly rows = computed<StandingsTableRow[]>(() => {
     const type = this.type();
