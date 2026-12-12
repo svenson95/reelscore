@@ -14,16 +14,6 @@ import { DateNavigationService } from '../../data-access';
 import { WeekToggleGroupComponent } from './week-toggle-group.component';
 
 describe('WeekToggleGroupComponent', () => {
-  const weekdays: DateString[] = [
-    '2026-08-10',
-    '2026-08-11',
-    '2026-08-12',
-    '2026-08-13',
-    '2026-08-14',
-    '2026-08-15',
-    '2026-08-16',
-  ];
-
   const dateNavigationServiceMock = {
     today: jest.fn(() => '2026-08-15'),
   };
@@ -44,7 +34,7 @@ describe('WeekToggleGroupComponent', () => {
     const fixture = TestBed.createComponent(WeekToggleGroupComponent);
 
     fixture.componentRef.setInput('selectedDay', selectedDay);
-    fixture.componentRef.setInput('weekdays', weekdays);
+    fixture.componentRef.setInput('weekdays', getWeekdays(selectedDay));
     fixture.componentRef.setInput('isLoading', false);
 
     fixture.detectChanges();
@@ -99,12 +89,34 @@ describe('WeekToggleGroupComponent', () => {
       By.directive(MatButtonToggle)
     );
 
-    const selectedToggle = toggles.find(
-      (toggle) => toggle.componentInstance.value === '2026-08-12'
-    );
+    expect(toggles[2].componentInstance.checked).toBe(true);
+  });
 
-    expect(selectedToggle).toBeDefined();
-    expect(selectedToggle?.componentInstance.checked).toBe(true);
+  it('keeps Wednesday selected after loading the same weekday in another week', () => {
+    const fixture = createComponent('2026-11-11');
+    const emitSpy = jest.spyOn(fixture.componentInstance.dateSelected, 'emit');
+
+    fixture.componentRef.setInput('selectedDay', '2026-11-18');
+    fixture.componentRef.setInput('weekdays', getWeekdays('2026-11-18'));
+    fixture.componentRef.setInput('isLoading', true);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('isLoading', false);
+    fixture.detectChanges();
+
+    const group: HTMLElement = fixture.nativeElement.querySelector(
+      'mat-button-toggle-group'
+    );
+    const checked = group.querySelectorAll('.mat-button-toggle-checked');
+
+    expect(Array.from(checked, (toggle) => toggle.textContent?.trim())).toEqual(
+      ['Wed']
+    );
+    expect(group.style.getPropertyValue('--active-day-index')).toBe('2');
+    expect(emitSpy).not.toHaveBeenCalled();
+
+    group.querySelectorAll('button')[3].click();
+
+    expect(emitSpy).toHaveBeenCalledWith('2026-11-19');
   });
 
   it('keeps the selected weekday aligned while toggling across week boundaries', () => {
@@ -136,11 +148,7 @@ describe('WeekToggleGroupComponent', () => {
     const toggles = fixture.debugElement.queryAll(
       By.directive(MatButtonToggle)
     );
-    const selectedToggle = toggles.find(
-      (toggle) => toggle.componentInstance.value === selectedDay
-    );
-
-    expect(selectedToggle?.componentInstance.checked).toBe(true);
+    expect(toggles[1].componentInstance.checked).toBe(true);
   });
 });
 
