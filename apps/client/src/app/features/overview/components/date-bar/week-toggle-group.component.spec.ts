@@ -108,9 +108,9 @@ describe('WeekToggleGroupComponent', () => {
     );
     const checked = group.querySelectorAll('.mat-button-toggle-checked');
 
-    expect(Array.from(checked, (toggle) => toggle.textContent?.trim())).toEqual([
-      'Wed',
-    ]);
+    expect(Array.from(checked, (toggle) => toggle.textContent?.trim())).toEqual(
+      ['Wed']
+    );
     expect(group.style.getPropertyValue('--active-day-index')).toBe('2');
     expect(emitSpy).not.toHaveBeenCalled();
 
