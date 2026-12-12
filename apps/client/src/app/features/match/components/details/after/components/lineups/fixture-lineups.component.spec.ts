@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
-import type { MatchLineupsResult } from '@reelscore-sdk/models';
+import type { LineupDTO, MatchLineupsResult } from '@reelscore-sdk/models';
 
 import { HttpFixtureLineupsService } from '../../../../../data-access';
 import { FixtureLineupsStore } from '../../../../../state';
@@ -44,6 +44,74 @@ describe('FixtureLineupsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain(
       'Fehler beim Laden der Aufstellungen'
     );
+  });
+
+  function lineup(id: number, grids: (string | null)[]): LineupDTO {
+    return {
+      team: { id, name: `Team ${id}`, logo: null, colors: null },
+      formation: null,
+      coach: { id: null, name: null, photo: null },
+      startXI: grids.map((grid, index) => ({
+        player: {
+          id: index + 1,
+          name: `Player ${index + 1}`,
+          number: index + 1,
+          pos: null,
+          grid,
+        },
+      })),
+      substitutes: [],
+    };
+  }
+
+  function render(lineups: LineupDTO[]): HTMLElement {
+    TestBed.configureTestingModule({
+      providers: [
+        FixtureLineupsStore,
+        {
+          provide: HttpFixtureLineupsService,
+          useValue: { getLineups: () => of({ lineups, playerStatistics: [] }) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(FixtureLineupsComponent);
+    TestBed.inject(FixtureLineupsStore).loadLineups(1);
+    fixture.detectChanges();
+    return fixture.nativeElement;
+  }
+
+  it.each([
+    { grids: [null, null] },
+    { grids: ['1:1', null] },
+    { grids: ['1:1', '2:'] },
+  ])('keeps the list when starter grids are $grids', ({ grids }) => {
+    const view = render([lineup(1, grids), lineup(2, ['1:1', '2:1'])]);
+    const [home, away] = Array.from(view.querySelectorAll('.team'));
+
+    expect(home.querySelector('.pitch')).toBeNull();
+    expect(home.querySelectorAll('rs-fixture-lineup-player')).toHaveLength(2);
+    expect(away.querySelectorAll('.pitch-player')).toHaveLength(2);
+  });
+
+  it('uses the existing empty state for placeholder lineups', () => {
+    const placeholder = lineup(1, []);
+    placeholder.startXI.push({
+      player: { id: null, name: null, number: null, pos: null, grid: null },
+    });
+    const view = render([placeholder, lineup(2, [])]);
+
+    expect(view.textContent).toContain('Keine Aufstellungen verfügbar');
+    expect(view.querySelector('.team')).toBeNull();
+  });
+
+  it('keeps an away substitutes list beside an empty home lineup', () => {
+    const away = lineup(2, []);
+    away.substitutes = lineup(2, [null]).startXI;
+    const view = render([lineup(1, []), away]);
+
+    expect(view.querySelectorAll('.team')).toHaveLength(1);
+    expect(view.querySelector('.away')?.textContent).toContain('Player 1');
+    expect(view.querySelector('.pitch')).toBeNull();
   });
 
   it.each([
