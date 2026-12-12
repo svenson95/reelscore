@@ -91,6 +91,26 @@ describe('DatePickerComponent', () => {
     expect(overlay.querySelector('dialog')).toBeNull();
   });
 
+  it('only renders weeks that contain days in the selected month', () => {
+    const fixture = createComponent('2027-02-10');
+
+    openCalendar(fixture);
+    const grid = getOverlayElement('table[role="grid"]');
+    const monthSelect = getOverlayElement<HTMLSelectElement>(
+      'select[name="month"]'
+    );
+
+    expect(grid.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(grid.querySelectorAll('tbody button[data-date]')).toHaveLength(28);
+
+    monthSelect.value = '4';
+    monthSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(grid.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(grid.querySelectorAll('tbody button[data-date]')).toHaveLength(31);
+  });
+
   it('moves across the year boundary with the month arrows', () => {
     const fixture = createComponent('2025-12-10');
 

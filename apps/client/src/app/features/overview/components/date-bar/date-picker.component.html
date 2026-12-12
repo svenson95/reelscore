@@ -126,9 +126,6 @@
         </tr>
       </thead>
       <tbody>
-        <tr class="calendar-month">
-          <td colspan="7">{{ monthLabel() }}</td>
-        </tr>
         @for (week of weeks(); track $index) {
         <tr>
           @for (day of week; track $index) { @if (day) {
