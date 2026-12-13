@@ -56,7 +56,7 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
     }
 
     a {
-      @apply flex items-stretch;
+      @apply relative flex items-stretch;
     }
 
     .time-label.is-finished {
@@ -101,15 +101,8 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
       @apply justify-end text-end;
     }
 
-    .fixture-indicators {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      gap: 3px;
-    }
-
     .dismissal {
-      display: inline-block;
+      flex: none;
       width: 7px;
       height: 10px;
       border-radius: 1px;
@@ -118,9 +111,20 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
     }
 
     .top-scorer {
-      color: light-dark(#865900, #ffcd58);
-      font-size: 12px;
-      line-height: 1;
+      position: absolute;
+      inset-block: 20%;
+      width: 4px;
+      border-radius: 2px;
+      background: light-dark(#a76a00, #ffcd58);
+      pointer-events: none;
+    }
+
+    .top-scorer.home {
+      right: calc(100% + 2px);
+    }
+
+    .top-scorer.away {
+      left: calc(100% + 2px);
     }
 
     .team-name {
@@ -132,25 +136,12 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
   `,
   template: `
     @let match = fixture();
-    <ng-template #indicators let-team>
-      @if (team.hasRedCard === true || team.hasTopScorer === true) {
-      <span class="fixture-indicators">
-        @if (team.hasRedCard === true) {
-        <span
-          class="dismissal"
-          role="img"
-          [attr.aria-label]="team.name + ': ' + dismissalLabel"
-        ></span>
-        } @if (team.hasTopScorer === true) {
-        <span
-          class="top-scorer"
-          role="img"
-          [attr.aria-label]="team.name + ': ' + topScorerLabel"
-          >★</span
-        >
-        }
-      </span>
-      }
+    <ng-template #dismissal let-team>
+      <span
+        class="dismissal"
+        role="img"
+        [attr.aria-label]="team + ': ' + dismissalLabel"
+      ></span>
     </ng-template>
     <a
       matRipple
@@ -158,6 +149,19 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
       (click)="navigateToMatch($event)"
       data-testid="fixture-list-item"
     >
+      @if (match.hasTopScorer?.home === true) {
+      <span
+        class="top-scorer home"
+        role="img"
+        [attr.aria-label]="match.teams.home.name + ': ' + topScorerLabel"
+      ></span>
+      } @if (match.hasTopScorer?.away === true) {
+      <span
+        class="top-scorer away"
+        role="img"
+        [attr.aria-label]="match.teams.away.name + ': ' + topScorerLabel"
+      ></span>
+      }
       <div
         class="time"
         [class.is-upcoming]="statusState().isScheduled"
@@ -177,18 +181,14 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
           <span class="team-name" [class.line-through]="isHomeEliminated()">
             {{ match.teams.home.name | teamName : 'short' }}
           </span>
+          @if (match.hasRedCard?.home === true) {
           <ng-container
             *ngTemplateOutlet="
-              indicators;
-              context: {
-                $implicit: {
-                  name: match.teams.home.name,
-                  hasRedCard: match.hasRedCard?.home,
-                  hasTopScorer: match.hasTopScorer?.home
-                }
-              }
+              dismissal;
+              context: { $implicit: match.teams.home.name }
             "
           />
+          }
           <div class="team-logo-small">
             <rs-responsive-image
               [source]="homeLogo()"
@@ -216,18 +216,14 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
               [height]="14"
             />
           </div>
+          @if (match.hasRedCard?.away === true) {
           <ng-container
             *ngTemplateOutlet="
-              indicators;
-              context: {
-                $implicit: {
-                  name: match.teams.away.name,
-                  hasRedCard: match.hasRedCard?.away,
-                  hasTopScorer: match.hasTopScorer?.away
-                }
-              }
+              dismissal;
+              context: { $implicit: match.teams.away.name }
             "
           />
+          }
           <span class="team-name" [class.line-through]="isAwayEliminated()">
             {{ match.teams.away.name | teamName : 'short' }}
           </span>
