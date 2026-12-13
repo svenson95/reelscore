@@ -183,9 +183,6 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
       </div>
       <div class="teams">
         <div>
-          <span class="team-name" [class.line-through]="isHomeEliminated()">
-            {{ match.teams.home.name | teamName : 'short' }}
-          </span>
           @if (match.hasRedCard?.home === true) {
           <ng-container
             *ngTemplateOutlet="
@@ -194,6 +191,9 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
             "
           />
           }
+          <span class="team-name" [class.line-through]="isHomeEliminated()">
+            {{ match.teams.home.name | teamName : 'short' }}
+          </span>
           <div class="team-logo-small">
             <rs-responsive-image
               [source]="homeLogo()"
@@ -221,6 +221,9 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
               [height]="14"
             />
           </div>
+          <span class="team-name" [class.line-through]="isAwayEliminated()">
+            {{ match.teams.away.name | teamName : 'short' }}
+          </span>
           @if (match.hasRedCard?.away === true) {
           <ng-container
             *ngTemplateOutlet="
@@ -229,9 +232,6 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
             "
           />
           }
-          <span class="team-name" [class.line-through]="isAwayEliminated()">
-            {{ match.teams.away.name | teamName : 'short' }}
-          </span>
         </div>
       </div>
     </a>
