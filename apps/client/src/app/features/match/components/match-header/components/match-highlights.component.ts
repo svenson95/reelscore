@@ -64,7 +64,7 @@ const TIMELINE_BOUNDARY_LABELS: Record<EventTimelineBoundary, string> = {
     }
 
     .red-card {
-      @apply bg-rs-color-red w-2 h-3 m-auto rounded-[2px];
+      margin: auto;
     }
 
     .missed-penalty {
@@ -107,7 +107,7 @@ const TIMELINE_BOUNDARY_LABELS: Record<EventTimelineBoundary, string> = {
         } @else if (item.type === 'Goal') {
         {{ item.result.home }} - {{ item.result.away }}
         } @else {
-        <div class="red-card"></div>
+        <div class="red-card rs-red-card"></div>
         }
       </div>
 

@@ -30,6 +30,8 @@ export const Fixtures = createMongooseModel<ExtendedFixtureDTO>(
         extra: Number,
       },
     },
+    hasRedCard: { home: Boolean, away: Boolean },
+    hasTopScorer: { home: Boolean, away: Boolean },
     league: {
       id: Number,
       name: String,
