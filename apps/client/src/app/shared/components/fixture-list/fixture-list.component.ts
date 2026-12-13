@@ -9,7 +9,10 @@ import { FixtureListItemComponent } from './components';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FixtureListItemComponent],
   styles: `
-    ul { @apply w-full; }
+    ul {
+      width: 100%;
+      padding-inline: 6px;
+    }
     li:not(:last-child) { @apply border-b-[1px]; }
   `,
   template: `

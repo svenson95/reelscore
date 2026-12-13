@@ -47,6 +47,11 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
   ],
   providers: [FixtureListItemFacade],
   styles: `
+    :host {
+      display: block;
+      position: relative;
+    }
+
     :host > div {
       @apply inline-flex flex-col;
     }
@@ -56,7 +61,7 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
     }
 
     a {
-      @apply relative flex items-stretch;
+      @apply flex items-stretch;
     }
 
     .time-label.is-finished {
@@ -143,25 +148,25 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
         [attr.aria-label]="team + ': ' + dismissalLabel"
       ></span>
     </ng-template>
+    @if (match.hasTopScorer?.home === true) {
+    <span
+      class="top-scorer home"
+      role="img"
+      [attr.aria-label]="match.teams.home.name + ': ' + topScorerLabel"
+    ></span>
+    } @if (match.hasTopScorer?.away === true) {
+    <span
+      class="top-scorer away"
+      role="img"
+      [attr.aria-label]="match.teams.away.name + ': ' + topScorerLabel"
+    ></span>
+    }
     <a
       matRipple
       [href]="fixtureHref()"
       (click)="navigateToMatch($event)"
       data-testid="fixture-list-item"
     >
-      @if (match.hasTopScorer?.home === true) {
-      <span
-        class="top-scorer home"
-        role="img"
-        [attr.aria-label]="match.teams.home.name + ': ' + topScorerLabel"
-      ></span>
-      } @if (match.hasTopScorer?.away === true) {
-      <span
-        class="top-scorer away"
-        role="img"
-        [attr.aria-label]="match.teams.away.name + ': ' + topScorerLabel"
-      ></span>
-      }
       <div
         class="time"
         [class.is-upcoming]="statusState().isScheduled"
