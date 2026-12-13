@@ -106,13 +106,8 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
       @apply justify-end text-end;
     }
 
-    .dismissal {
+    .rs-red-card {
       flex: none;
-      width: 7px;
-      height: 10px;
-      border-radius: 1px;
-      background: #ed394d;
-      outline: 1px solid var(--mat-sys-outline);
     }
 
     .top-scorer {
@@ -143,7 +138,7 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
     @let match = fixture();
     <ng-template #dismissal let-team>
       <span
-        class="dismissal"
+        class="rs-red-card"
         role="img"
         [attr.aria-label]="team + ': ' + dismissalLabel"
       ></span>

@@ -12,6 +12,10 @@
 @tailwind components;
 @tailwind utilities;
 
+.rs-red-card {
+  @apply bg-rs-color-red w-2 h-3 rounded-[2px];
+}
+
 html {
   scrollbar-gutter: stable;
 
