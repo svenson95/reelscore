@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import type { OnDestroy } from '@angular/core';
 import {
   ChangeDetectionStrategy,
@@ -39,6 +40,7 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ...MAT_MODULES,
+    NgTemplateOutlet,
     ResponsiveImageComponent,
     TeamNamePipe,
     ResultLabelComponent,
@@ -99,6 +101,28 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
       @apply justify-end text-end;
     }
 
+    .fixture-indicators {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .dismissal {
+      display: inline-block;
+      width: 7px;
+      height: 10px;
+      border-radius: 1px;
+      background: #ed394d;
+      outline: 1px solid var(--mat-sys-outline);
+    }
+
+    .top-scorer {
+      color: light-dark(#865900, #ffcd58);
+      font-size: 12px;
+      line-height: 1;
+    }
+
     .team-name {
       min-width: 0;
       overflow: hidden;
@@ -108,6 +132,26 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
   `,
   template: `
     @let match = fixture();
+    <ng-template #indicators let-team>
+      @if (team.hasRedCard === true || team.hasTopScorer === true) {
+      <span class="fixture-indicators">
+        @if (team.hasRedCard === true) {
+        <span
+          class="dismissal"
+          role="img"
+          [attr.aria-label]="team.name + ': ' + dismissalLabel"
+        ></span>
+        } @if (team.hasTopScorer === true) {
+        <span
+          class="top-scorer"
+          role="img"
+          [attr.aria-label]="team.name + ': ' + topScorerLabel"
+          >★</span
+        >
+        }
+      </span>
+      }
+    </ng-template>
     <a
       matRipple
       [href]="fixtureHref()"
@@ -133,6 +177,18 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
           <span class="team-name" [class.line-through]="isHomeEliminated()">
             {{ match.teams.home.name | teamName : 'short' }}
           </span>
+          <ng-container
+            *ngTemplateOutlet="
+              indicators;
+              context: {
+                $implicit: {
+                  name: match.teams.home.name,
+                  hasRedCard: match.hasRedCard?.home,
+                  hasTopScorer: match.hasTopScorer?.home
+                }
+              }
+            "
+          />
           <div class="team-logo-small">
             <rs-responsive-image
               [source]="homeLogo()"
@@ -160,6 +216,18 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
               [height]="14"
             />
           </div>
+          <ng-container
+            *ngTemplateOutlet="
+              indicators;
+              context: {
+                $implicit: {
+                  name: match.teams.away.name,
+                  hasRedCard: match.hasRedCard?.away,
+                  hasTopScorer: match.hasTopScorer?.away
+                }
+              }
+            "
+          />
           <span class="team-name" [class.line-through]="isAwayEliminated()">
             {{ match.teams.away.name | teamName : 'short' }}
           </span>
@@ -169,6 +237,9 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
   `,
 })
 export class FixtureListItemComponent implements OnDestroy {
+  protected readonly dismissalLabel = 'Platzverweis';
+  protected readonly topScorerLabel = 'Spieler mit Torserie';
+
   readonly fixture = input.required<ExtendedFixtureDTO>();
 
   private readonly facade = inject(FixtureListItemFacade);
