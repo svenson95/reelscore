@@ -115,16 +115,16 @@ const SCORE_SIDES: readonly ScoreSide[] = ['home', 'away'];
       inset-block: 20%;
       width: 4px;
       border-radius: 2px;
-      background: light-dark(#a76a00, #ffcd58);
+      background: var(--rs-color-primary);
       pointer-events: none;
     }
 
     .top-scorer.home {
-      right: calc(100% + 2px);
+      right: calc(100% + 12px);
     }
 
     .top-scorer.away {
-      left: calc(100% + 2px);
+      left: calc(100% + 12px);
     }
 
     .team-name {
