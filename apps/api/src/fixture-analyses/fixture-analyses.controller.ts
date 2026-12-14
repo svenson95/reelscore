@@ -1,3 +1,10 @@
+import { STATUS_VALUES_FINISHED } from '@reelscore-sdk/constants';
+import {
+  getPlayersWithGoalStreak,
+  getTeamGameScorers,
+  GOAL_STREAK_FIXTURE_LIMIT,
+  type GoalScorer,
+} from '@reelscore-sdk/helpers';
 import type {
   AnalysesDTO,
   ExtendedFixtureDTO,
@@ -5,11 +12,8 @@ import type {
   FixtureHomeOrAwayStrong,
   FixtureId,
   FixtureIdParameter,
-  FixturePlayersWithStreak,
   TeamId,
 } from '@reelscore-sdk/models';
-
-import { isHighlightGoal } from '@lib/shared';
 
 import {
   FixtureEventsService,
@@ -17,14 +21,7 @@ import {
   FixturesService,
 } from '../database';
 
-import {
-  getGoalScorerGoalsByMatch,
-  getGoalScorerKey,
-  getPlayerWithGoalStreak,
-  type GoalScorer,
-} from './goal-scorer.helper';
-
-type GoalScorersByGame = GoalScorer[][];
+type GoalScorersByGame = (GoalScorer[] | undefined)[];
 
 export class FixtureAnalysesController {
   private readonly fixtureService = new FixtureService();
@@ -41,9 +38,9 @@ export class FixtureAnalysesController {
       this.getTeamScorersByGame(fixture, 'home'),
       this.getTeamScorersByGame(fixture, 'away'),
     ]);
-    const playersWithStreak: FixturePlayersWithStreak = {
-      home: this.getPlayersWithStreak(homeScorersByGame),
-      away: this.getPlayersWithStreak(awayScorersByGame),
+    const playersWithStreak = {
+      home: getPlayersWithGoalStreak(homeScorersByGame),
+      away: getPlayersWithGoalStreak(awayScorersByGame),
     };
     const homeOrAwayStrong = await this.getHomeOrAwayStrong(fixture);
 
@@ -56,56 +53,23 @@ export class FixtureAnalysesController {
   ): Promise<GoalScorersByGame> {
     const games = await this.fixturesService.findByFixtureAndTeamType(
       fixture,
-      team
+      team,
+      GOAL_STREAK_FIXTURE_LIMIT
     );
-    return this.getGameScorers(games, fixture.teams[team].id);
-  }
-
-  private getPlayersWithStreak(
-    games: GoalScorersByGame
-  ): FixturePlayersWithStreak['home'] {
-    const players = games.filter((scorers) => scorers.length > 0);
-    const uniqueScorers = new Map<string, GoalScorer>();
-    for (const scorer of players.flat()) {
-      uniqueScorers.set(getGoalScorerKey(scorer), scorer);
-    }
-
-    const scorersWithStreak = new Set(
-      [...uniqueScorers.entries()]
-        .filter(([, scorer]) => getPlayerWithGoalStreak(games, scorer))
-        .map(([key]) => key)
+    const hasUnfinishedGame = games.some(
+      ({ fixture }) => !STATUS_VALUES_FINISHED.includes(fixture.status?.short)
     );
+    if (hasUnfinishedGame) return [];
 
-    return getGoalScorerGoalsByMatch(games, scorersWithStreak);
-  }
+    const teamId = fixture.teams[team].id;
 
-  private async getGameScorers(
-    games: ExtendedFixtureDTO[],
-    team: TeamId
-  ): Promise<GoalScorersByGame> {
     return Promise.all(
       games.map(async (game) => {
-        const { home, away } = game.teams;
-        const teamId = home.id === team ? home.id : away.id;
-        return await this.getGameGoals(game.fixture.id, teamId);
+        const id: FixtureIdParameter = String(game.fixture.id);
+        const events = await this.eventsService.findById(id);
+        return getTeamGameScorers(events?.response, teamId);
       })
     );
-  }
-
-  private async getGameGoals(
-    fixtureId: FixtureId,
-    teamId: TeamId
-  ): Promise<GoalScorer[]> {
-    const id: FixtureIdParameter = fixtureId.toString();
-    const events = await this.eventsService.findById(id);
-    if (!events) return [];
-
-    return events.response
-      .filter((event) => isHighlightGoal(event))
-      .filter(({ team }) => team.id === teamId)
-      .flatMap(({ player }) =>
-        player?.name ? [{ id: player.id, name: player.name }] : []
-      );
   }
 
   private async getHomeOrAwayStrong(

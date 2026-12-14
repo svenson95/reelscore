@@ -1,3 +1,4 @@
+import { isHighlightGoal } from '@reelscore-sdk/helpers';
 import type { EventDTO, FixtureHighlights } from '@reelscore-sdk/models';
 
 const REGULATION_TIME_END_MINUTE = 90;
@@ -16,13 +17,7 @@ export const getEventTimelineMinute = (
   return isExtraTimeEvent ? totalMinute + EXTRA_TIME_OFFSET : totalMinute;
 };
 
-export const isHighlightGoal = (
-  event: Pick<EventDTO, 'type' | 'detail'>,
-  includeMissedPenalty = false
-): boolean =>
-  event.type === 'Goal' &&
-  (['Normal Goal', 'Own Goal', 'Penalty'].includes(event.detail) ||
-    (includeMissedPenalty && event.detail === 'Missed Penalty'));
+export { isHighlightGoal };
 
 export const filterFixtureHighlights = (
   events: EventDTO[] = []
