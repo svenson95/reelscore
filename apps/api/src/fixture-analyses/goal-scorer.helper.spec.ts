@@ -3,7 +3,7 @@ import {
   getGoalScorerKey,
   getPlayerWithGoalStreak,
   isSameGoalScorer,
-} from './goal-scorer.helper';
+} from '@reelscore-sdk/helpers';
 
 describe('goal scorer identity', () => {
   it('matches the same player by ID when event names use different formats', () => {
