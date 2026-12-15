@@ -60,7 +60,6 @@
           >
             @for (option of months(); track option.index) {
             <option
-              class="enabled:text-rs-color-text-1"
               [value]="option.index"
               [selected]="option.index === month()"
               [disabled]="!option.available"
@@ -97,11 +96,7 @@
             (change)="selectYear(yearSelect.value)"
           >
             @for (option of years(); track option) {
-            <option
-              class="enabled:text-rs-color-text-1"
-              [value]="option"
-              [selected]="option === year()"
-            >
+            <option [value]="option" [selected]="option === year()">
               {{ option }}
             </option>
             }
