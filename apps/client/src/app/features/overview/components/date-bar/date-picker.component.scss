@@ -128,10 +128,6 @@ select {
   }
 }
 
-option {
-  background-color: var(--rs-button-bg-color);
-}
-
 option:enabled {
   color: var(--rs-color-text-1);
 }
