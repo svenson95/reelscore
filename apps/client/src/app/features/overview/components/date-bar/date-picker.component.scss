@@ -128,7 +128,7 @@ select {
   }
 }
 
-option:enabled {
+option:enabled:not(:checked) {
   color: var(--rs-color-text-1);
 }
 
