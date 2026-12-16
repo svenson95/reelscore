@@ -1,7 +1,7 @@
 import { type Provider, signal, type Type } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { COMPETITION_ROUNDS } from '@reelscore-sdk/constants';
+import { COMPETITION_ID } from '@reelscore-sdk/constants';
 import type { ExtendedFixtureDTO } from '@reelscore-sdk/models';
 
 import {
@@ -52,13 +52,6 @@ describe('LastFixturesComponent', () => {
   });
 
   it('shows the load-all button only after the third matchday', () => {
-    const rounds = [
-      ...new Set(
-        Object.values(COMPETITION_ROUNDS[2026]?.[140] ?? {}).map(
-          (round) => round.match(/\d+$/)?.[0] ?? round
-        )
-      ),
-    ];
     const store = {
       fixtures: signal<ExtendedFixtureDTO[][] | null>(null),
       isLoading: signal(false),
@@ -87,11 +80,11 @@ describe('LastFixturesComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
 
-    store.fixtures.set([[createFixtureForRound(rounds[1] ?? 'Round 2')]]);
+    store.fixtures.set([[createFixtureForRound('Regular Season - 2')]]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
 
-    store.fixtures.set([[createFixtureForRound(rounds[3] ?? 'Round 4')]]);
+    store.fixtures.set([[createFixtureForRound('Regular Season - 4')]]);
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector('button')?.textContent
@@ -102,6 +95,17 @@ describe('LastFixturesComponent', () => {
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
 
     store.showAll.set(false);
+    const nationsLeague = COMPETITION_ID.INTERNATIONAL_UEFA_NATIONS_LEAGUE;
+    store.fixtures.set([
+      [createFixtureForRound('League D - 3', nationsLeague)],
+    ]);
+    expect(fixture.componentInstance.hasMoreThanThreeRounds()).toBe(false);
+
+    store.fixtures.set([
+      [createFixtureForRound('League D - 4', nationsLeague)],
+    ]);
+    expect(fixture.componentInstance.hasMoreThanThreeRounds()).toBe(true);
+
     store.fixtures.set([[createFixtureForRound('Unknown round', 999)]]);
     expect(fixture.componentInstance.hasMoreThanThreeRounds()).toBe(false);
 

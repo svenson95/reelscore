@@ -20,7 +20,11 @@ type RoundLabelTranslation = {
   header: CompetitionRound;
 };
 
-type RoundLabelFactory = (round: CompetitionRound) => RoundLabelTranslation;
+type RoundLabelFactory = (
+  round: CompetitionRound,
+  competitionId: number,
+  locale: string
+) => RoundLabelTranslation;
 
 export type RoundMap = Record<CompetitionRound, RoundLabelFactory>;
 export type RoundMapOverride = Partial<RoundMap>;
@@ -79,7 +83,8 @@ const getType = (
 
 export const getCompetitionRoundLabel = (
   round: CompetitionRound,
-  context: RoundLabelContext
+  context: RoundLabelContext,
+  locale = 'de'
 ): CompetitionRound => {
   const roundMap = getRoundMap(context);
   const labelType = context.type ?? 'default';
@@ -88,7 +93,7 @@ export const getCompetitionRoundLabel = (
   const translateRound = roundMap[type];
 
   if (!translateRound) return round;
-  const translation = translateRound(round);
+  const translation = translateRound(round, context.id, locale);
 
   return translation?.[labelType] ?? translation?.default ?? round;
 };

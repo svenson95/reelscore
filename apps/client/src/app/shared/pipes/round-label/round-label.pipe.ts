@@ -1,5 +1,5 @@
 import type { PipeTransform } from '@angular/core';
-import { Pipe } from '@angular/core';
+import { inject, LOCALE_ID, Pipe } from '@angular/core';
 
 import type {
   CompetitionRound,
@@ -16,10 +16,12 @@ import {
   standalone: true,
 })
 export class RoundLabelPipe implements PipeTransform {
+  private readonly locale = inject(LOCALE_ID);
+
   transform(
     round: CompetitionRound,
     context: RoundLabelContext
   ): CompetitionRoundTranslated {
-    return getCompetitionRoundLabel(round, context);
+    return getCompetitionRoundLabel(round, context, this.locale);
   }
 }

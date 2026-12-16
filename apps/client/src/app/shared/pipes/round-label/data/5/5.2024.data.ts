@@ -1,29 +1,6 @@
-import type { CompetitionRound } from '@reelscore-sdk/models';
-
-import { type RoundMapOverride } from '../../round-label.helper';
-
-const groupLabel = (value: CompetitionRound): CompetitionRound => {
-  const spacerIdx = value.indexOf('-');
-  const round = value.slice(spacerIdx + 2);
-  const group = value.slice(spacerIdx - 2, spacerIdx);
-
-  return `${round}. Spieltag - Gruppe ${group}`;
-};
-
-const groupLabelHeader = (value: CompetitionRound): CompetitionRound => {
-  const spacerIdx = value.indexOf('-');
-  const round = value.slice(spacerIdx + 2);
-  const group = value.slice(spacerIdx - 2, spacerIdx);
-
-  return `#${round} Gruppe ${group}`;
-};
+import type { RoundMapOverride } from '../../round-label.helper';
 
 export const NATIONS_LEAGUE_FROM_2024_ROUND_MAP = {
-  League: (round) => ({
-    default: groupLabel(round),
-    header: groupLabelHeader(round),
-  }),
-
   'Play-offs A/B': () => ({
     default: 'Play-offs A/B',
     header: 'Play-offs A/B',

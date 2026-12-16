@@ -7,6 +7,7 @@ import {
   inject,
   Input,
   input,
+  LOCALE_ID,
   signal,
 } from '@angular/core';
 
@@ -101,10 +102,11 @@ import { ScrollService, VenueImageService } from './data-access';
         <span class="competition-label-content">
           {{ matchInfo.league.name }} ·
           {{
-          getCompetitionRoundLabel(matchInfo.league.round, {
-            id: matchInfo.league.id,
-            season: matchInfo.league.season,
-          })
+            getCompetitionRoundLabel(
+              matchInfo.league.round,
+              { id: matchInfo.league.id, season: matchInfo.league.season },
+              locale
+            )
           }}
         </span>
         } @else {
@@ -137,6 +139,7 @@ export class MatchHeaderComponent implements OnDestroy, AfterViewInit {
   readonly data = input.required<ExtendedFixtureDTO | null>();
   readonly highlights = input.required<FixtureHighlights | null>();
 
+  protected readonly locale = inject(LOCALE_ID);
   private readonly scrollService = inject(ScrollService);
   private readonly venueImageService = inject(VenueImageService);
   private readonly selectedFixtureId = signal<number | null>(null);

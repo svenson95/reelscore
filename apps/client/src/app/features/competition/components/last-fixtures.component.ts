@@ -7,7 +7,11 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 
 import { COMPETITION_ROUNDS } from '@reelscore-sdk/constants';
-import { isCompetitionWithOneFixture } from '@reelscore-sdk/helpers';
+import {
+  groupCompetitionRounds,
+  isCompetitionWithOneFixture,
+  parseSplitRound,
+} from '@reelscore-sdk/helpers';
 import type { CompetitionId } from '@reelscore-sdk/models';
 
 import {
@@ -84,19 +88,15 @@ export class LastFixturesComponent {
       COMPETITION_ROUNDS[firstFixture.league.season]?.[firstFixture.league.id];
     if (!competitionRounds) return false;
 
-    const roundIdentifiers = [
-      ...new Set(
-        Object.values(competitionRounds).map((round) =>
-          this.getRoundIdentifier(round)
-        )
-      ),
-    ];
+    const { id, round } = firstFixture.league;
+    const rounds = Object.values(competitionRounds);
+    if (parseSplitRound(id, round)) rounds.push(round);
 
-    return (
-      roundIdentifiers.indexOf(
-        this.getRoundIdentifier(firstFixture.league.round)
-      ) > 2
+    const matchdays = groupCompetitionRounds(id, rounds);
+    const matchdayIndex = matchdays.findIndex((matchday) =>
+      matchday.includes(round)
     );
+    return matchdayIndex > 2;
   });
 
   readonly isLastFixturesEmpty = computed<boolean>(() => {
@@ -124,22 +124,5 @@ export class LastFixturesComponent {
   ): boolean {
     const COMPETITION_WITH_REVERSED_SINGLE_ROUND: CompetitionId = 10;
     return Number(competitionId) === COMPETITION_WITH_REVERSED_SINGLE_ROUND;
-  }
-
-  private getRoundIdentifier(round: string): string {
-    let suffixStart = round.length;
-
-    while (suffixStart > 0) {
-      const characterCode = round.codePointAt(suffixStart - 1);
-      const isDigit =
-        characterCode !== undefined &&
-        characterCode >= 48 &&
-        characterCode <= 57;
-
-      if (!isDigit) break;
-      suffixStart -= 1;
-    }
-
-    return suffixStart === round.length ? round : round.slice(suffixStart);
   }
 }
