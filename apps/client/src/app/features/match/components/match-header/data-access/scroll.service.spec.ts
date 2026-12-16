@@ -128,6 +128,81 @@ describe('ScrollService', () => {
     expect(scrollService.hasVisibleHeight()).toBe(false);
   });
 
+  it('scales the header progressively based on its measured position and height', () => {
+    const header = document.createElement('div');
+    Object.defineProperty(header, 'offsetHeight', { value: 300 });
+    jest.spyOn(header, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      bottom: 400,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: 300,
+      x: 0,
+      y: 100,
+      toJSON: () => ({}),
+    });
+
+    scrollService.setHeader(new ElementRef(header));
+    scrollService.observeScrollPosition();
+    flushAnimationFrames();
+
+    expect(header.style.getPropertyValue('--header-scroll-progress')).toBe('0');
+
+    currentScrollPosition = 250;
+    jest.spyOn(header, 'getBoundingClientRect').mockReturnValue({
+      top: -150,
+      bottom: 150,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: 300,
+      x: 0,
+      y: -150,
+      toJSON: () => ({}),
+    });
+    window.dispatchEvent(new Event('scroll'));
+    flushAnimationFrames();
+
+    expect(header.style.getPropertyValue('--header-scroll-progress')).toBe(
+      '0.5'
+    );
+
+    currentScrollPosition = 500;
+    jest.spyOn(header, 'getBoundingClientRect').mockReturnValue({
+      top: -400,
+      bottom: -100,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: 300,
+      x: 0,
+      y: -400,
+      toJSON: () => ({}),
+    });
+    window.dispatchEvent(new Event('scroll'));
+    flushAnimationFrames();
+
+    expect(header.style.getPropertyValue('--header-scroll-progress')).toBe('1');
+
+    currentScrollPosition = 100;
+    jest.spyOn(header, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 300,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: 300,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    window.dispatchEvent(new Event('scroll'));
+    flushAnimationFrames();
+
+    expect(header.style.getPropertyValue('--header-scroll-progress')).toBe('0');
+  });
+
   it('observes only once and cancels pending work and listeners on destruction', () => {
     const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
 

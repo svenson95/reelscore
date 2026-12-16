@@ -4,11 +4,13 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   Input,
   input,
   LOCALE_ID,
   signal,
+  ViewChild,
 } from '@angular/core';
 
 import type {
@@ -53,6 +55,13 @@ import { ScrollService, VenueImageService } from './data-access';
       & > *:not(.background-wrapper) { z-index: 3; }
     }
 
+    .header-content {
+      transform: scale(calc(1 - 0.12 * var(--header-scroll-progress, 0)));
+      transform-origin: top center;
+      transition: none;
+      will-change: transform;
+    }
+
     .background-wrapper {
       @apply bg-[0_70%] opacity-0 z-[1] bg-no-repeat bg-cover w-full h-full rounded-rs;
 
@@ -87,7 +96,7 @@ import { ScrollService, VenueImageService } from './data-access';
     }
   `,
   template: `
-    <div class="wrapper">
+    <div #headerContent class="wrapper header-content">
       <div
         class="background-wrapper"
         [class.background-wrapper--loaded]="
@@ -144,6 +153,11 @@ export class MatchHeaderComponent implements OnDestroy, AfterViewInit {
   private readonly venueImageService = inject(VenueImageService);
   private readonly selectedFixtureId = signal<number | null>(null);
   private readonly preparedVenueId = signal<number | null>(null);
+
+  @ViewChild('headerContent', { read: ElementRef })
+  set headerContent(headerReference: ElementRef<HTMLElement> | undefined) {
+    this.scrollService.setHeader(headerReference ?? null);
+  }
 
   @Input()
   set fixtureId(fixtureId: FixtureId) {
