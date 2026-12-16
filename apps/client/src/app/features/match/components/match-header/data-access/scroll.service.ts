@@ -136,12 +136,22 @@ export class ScrollService {
       return;
     }
 
-    const scrolled = Math.max(0, this.getScrollY() - this.initialScrollY);
-    const progress = Math.min(1, scrolled / highlightsHeight);
+    // How far the page has moved down since this header started observing.
+    const scrollOffset = Math.max(0, this.getScrollY() - this.initialScrollY);
 
-    this.highlightsProgress.set(progress);
+    // Short lists use their measured height; long lists collapse within 20% of the viewport.
+    const collapseDistance = Math.min(
+      highlightsHeight,
+      Math.max(1, window.innerHeight * 0.2)
+    );
+    const collapseProgress = Math.min(1, scrollOffset / collapseDistance);
 
-    this.wrapper.style.setProperty('--highlights-progress', `${progress}`);
+    this.highlightsProgress.set(collapseProgress);
+
+    this.wrapper.style.setProperty(
+      '--highlights-progress',
+      `${collapseProgress}`
+    );
   }
 
   private getScrollY(): number {
