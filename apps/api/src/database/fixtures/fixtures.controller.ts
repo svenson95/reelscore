@@ -9,7 +9,11 @@ import {
   STATUS_VALUES_NOT_PLAYED,
   STATUS_VALUES_PLAYING,
 } from '@reelscore-sdk/constants';
-import { getSeason } from '@reelscore-sdk/helpers';
+import {
+  getSeason,
+  groupCompetitionRounds,
+  parseSplitRound,
+} from '@reelscore-sdk/helpers';
 import type {
   CompetitionId,
   CompetitionRound,
@@ -23,6 +27,7 @@ import { FixturesService } from './fixtures.service';
 export type CompetitionRequestType = 'last' | 'next';
 
 const ONE_ROUND_REVERSED_COMPETITION = 10 as CompetitionId;
+const LATEST_MATCHDAY_LIMIT = 3;
 const FINISHED_STATES = STATUS_VALUES_FINISHED;
 const NON_UPCOMING_STATES = [
   ...STATUS_VALUES_FINISHED,
@@ -89,24 +94,8 @@ export class FixturesController {
     return fixtures;
   }
 
-  private readonly getRoundIdentifier = (round: CompetitionRound): string => {
-    let suffixStart = round.length;
-
-    while (suffixStart > 0) {
-      const characterCode = round.codePointAt(suffixStart - 1);
-      const isDigit =
-        characterCode !== undefined &&
-        characterCode >= 48 &&
-        characterCode <= 57;
-
-      if (!isDigit) break;
-      suffixStart -= 1;
-    }
-
-    return suffixStart === round.length ? round : round.slice(suffixStart);
-  };
-
   private readonly getRoundsToLoad = (
+    competitionId: CompetitionId,
     rounds: CompetitionRound[],
     selectedRound: CompetitionRound,
     type: CompetitionRequestType,
@@ -114,24 +103,16 @@ export class FixturesController {
   ): CompetitionRound[] => {
     if (type === 'next' || showAll) return rounds;
 
-    const selectedRoundIndex = rounds.indexOf(selectedRound);
+    const matchdays = groupCompetitionRounds(competitionId, rounds);
+    const selectedRoundIndex = matchdays.findIndex((matchday) =>
+      matchday.includes(selectedRound)
+    );
     if (selectedRoundIndex < 0) {
       return [selectedRound];
     }
 
-    const recentRoundIdentifiers = new Set<string>();
-
-    for (
-      let index = selectedRoundIndex;
-      index >= 0 && recentRoundIdentifiers.size < 3;
-      index -= 1
-    ) {
-      recentRoundIdentifiers.add(this.getRoundIdentifier(rounds[index]));
-    }
-
-    return rounds.filter((round) =>
-      recentRoundIdentifiers.has(this.getRoundIdentifier(round))
-    );
+    const start = Math.max(0, selectedRoundIndex + 1 - LATEST_MATCHDAY_LIMIT);
+    return matchdays.slice(start, selectedRoundIndex + 1).flat();
   };
 
   private readonly getLastResultRound = async (
@@ -199,7 +180,7 @@ export class FixturesController {
     const competitionRounds = COMPETITION_ROUNDS[season]?.[id];
     if (!competitionRounds) return [];
 
-    const rounds = Object.values(competitionRounds);
+    const scheduledRounds = Object.values(competitionRounds);
 
     const selectedRound =
       type === 'last'
@@ -208,16 +189,41 @@ export class FixturesController {
 
     if (!selectedRound) return [];
 
+    const competitionFilter = {
+      'league.id': id,
+      'league.season': season,
+    };
+
+    const knownRounds = [...scheduledRounds, selectedRound];
+    const hasSplitRounds = knownRounds.some(
+      (round) => parseSplitRound(id, round) !== undefined
+    );
+    let availableRounds = scheduledRounds;
+
+    if (hasSplitRounds) {
+      // Include subdivisions with stored fixtures even if the schedule omits them.
+      const storedRounds = await Fixtures.distinct(
+        'league.round',
+        competitionFilter
+      );
+      const storedSplitRounds = storedRounds.filter(
+        (round) => parseSplitRound(id, round) !== undefined
+      );
+      availableRounds = [
+        ...new Set([...scheduledRounds, ...storedSplitRounds]),
+      ];
+    }
+
     const roundsToLoad = this.getRoundsToLoad(
-      rounds,
+      id,
+      availableRounds,
       selectedRound,
       type,
       showAll
     );
 
     const fixtures = await Fixtures.find({
-      'league.id': id,
-      'league.season': season,
+      ...competitionFilter,
       'league.round': { $in: roundsToLoad },
       ...(type === 'last'
         ? this.getFixturesWithResultQuery()

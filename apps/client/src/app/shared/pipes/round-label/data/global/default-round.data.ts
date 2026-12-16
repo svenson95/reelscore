@@ -1,3 +1,5 @@
+import { parseSplitRound } from '@reelscore-sdk/helpers';
+
 import type { RoundMapOverride } from '../../round-label.helper';
 import {
   groupLabel,
@@ -22,15 +24,48 @@ export const DEFAULT_ROUND_MAP = {
     header: `Gruppenphase #${roundNumber(round)}`,
   }),
 
-  Group: (round) => ({
-    default: groupLabel(round),
-    header: groupLabelHeader(round),
-  }),
+  Group: (round, competitionId, locale) => {
+    const splitRound = parseSplitRound(competitionId, round);
+    if (!splitRound) {
+      return { default: groupLabel(round), header: groupLabelHeader(round) };
+    }
 
-  League: (round) => ({
-    default: leagueLabel(round),
-    header: `${roundNumber(round)}. Spieltag`,
-  }),
+    const { label, matchday } = splitRound;
+    if (locale.split('-')[0] === 'en') {
+      return {
+        default: `Group ${label} - Matchday ${matchday}`,
+        header: `#${matchday} Group ${label}`,
+      };
+    }
+
+    return {
+      default: `Gruppe ${label} - ${matchday}. Spieltag`,
+      header: `#${matchday} Gruppe ${label}`,
+    };
+  },
+
+  League: (round, competitionId, locale) => {
+    const splitRound = parseSplitRound(competitionId, round);
+    if (!splitRound) {
+      return {
+        default: leagueLabel(round),
+        header: `${roundNumber(round)}. Spieltag`,
+      };
+    }
+
+    const { label, matchday } = splitRound;
+    if (locale.split('-')[0] === 'en') {
+      return {
+        default: `Matchday ${matchday} - League ${label}`,
+        header: `#${matchday} League ${label}`,
+      };
+    }
+
+    return {
+      default: `${matchday}. Spieltag - Liga ${label}`,
+      header: `#${matchday} Liga ${label}`,
+    };
+  },
 
   '1st Round': () => ({
     default: '1. Runde',
