@@ -14,7 +14,6 @@ export class ScrollService {
   private readonly destroyRef = inject(DestroyRef);
 
   private wrapper?: HTMLElement;
-  private header?: HTMLElement;
   private scrollFrame: number | null = null;
   private destroyScrollListener?: () => void;
 
@@ -45,11 +44,6 @@ export class ScrollService {
     });
   }
 
-  setHeader(ref: ElementRef<HTMLElement> | null): void {
-    this.header = ref?.nativeElement;
-    this.updateHeaderProgress();
-  }
-
   observeScrollPosition(): void {
     if (this.destroyScrollListener) {
       return;
@@ -66,7 +60,6 @@ export class ScrollService {
       const onScroll = () => {
         this.requestUpdate(() => {
           this.updateProgress();
-          this.updateHeaderProgress();
         });
       };
 
@@ -74,7 +67,6 @@ export class ScrollService {
         this.requestUpdate(() => {
           this.measureHeight();
           this.updateProgress();
-          this.updateHeaderProgress();
         });
       };
 
@@ -150,21 +142,6 @@ export class ScrollService {
     this.highlightsProgress.set(progress);
 
     this.wrapper.style.setProperty('--highlights-progress', `${progress}`);
-  }
-
-  private updateHeaderProgress(): void {
-    if (!this.header) {
-      return;
-    }
-
-    const headerTop =
-      this.header.getBoundingClientRect().top + this.getScrollY();
-    const headerHeight = this.header.offsetHeight;
-    const distance = Math.max(0, this.getScrollY() - headerTop);
-    const progress =
-      headerHeight > 0 ? Math.min(1, distance / headerHeight) : 0;
-
-    this.header.style.setProperty('--header-scroll-progress', `${progress}`);
   }
 
   private getScrollY(): number {

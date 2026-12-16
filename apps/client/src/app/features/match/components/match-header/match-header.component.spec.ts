@@ -11,7 +11,6 @@ import { MatchHeaderComponent } from './match-header.component';
 
 const scrollServiceMock = {
   observeScrollPosition: jest.fn(),
-  setHeader: jest.fn(),
   destroy: jest.fn(),
   setAnimationWrapper: jest.fn(),
   hasVisibleHeight: signal(true),
