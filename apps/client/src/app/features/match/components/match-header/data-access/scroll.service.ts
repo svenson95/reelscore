@@ -137,7 +137,11 @@ export class ScrollService {
     }
 
     const scrolled = Math.max(0, this.getScrollY() - this.initialScrollY);
-    const progress = Math.min(1, scrolled / highlightsHeight);
+    const scrollDistance = Math.min(
+      highlightsHeight,
+      Math.max(1, window.innerHeight * 0.2)
+    );
+    const progress = Math.min(1, scrolled / scrollDistance);
 
     this.highlightsProgress.set(progress);
 

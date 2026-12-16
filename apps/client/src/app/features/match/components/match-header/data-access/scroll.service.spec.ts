@@ -18,6 +18,10 @@ describe('ScrollService', () => {
     writable: true,
     configurable: true,
   };
+  const originalInnerHeightDescriptor = Object.getOwnPropertyDescriptor(
+    window,
+    'innerHeight'
+  );
 
   const flushAnimationFrames = () => {
     const frameCallbacks = [...pendingAnimationFrames.values()];
@@ -51,6 +55,10 @@ describe('ScrollService', () => {
       configurable: true,
       get: () => currentScrollPosition,
     });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 2000,
+    });
 
     TestBed.configureTestingModule({ providers: [ScrollService] });
     scrollService = TestBed.inject(ScrollService);
@@ -66,6 +74,13 @@ describe('ScrollService', () => {
     TestBed.resetTestingModule();
     jest.restoreAllMocks();
     Object.defineProperty(window, 'scrollY', originalScrollDescriptor);
+    if (originalInnerHeightDescriptor) {
+      Object.defineProperty(
+        window,
+        'innerHeight',
+        originalInnerHeightDescriptor
+      );
+    }
   });
 
   it('measures the wrapper, coalesces scroll frames and clamps collapse progress', () => {
@@ -126,6 +141,48 @@ describe('ScrollService', () => {
     scrollService.setAnimationWrapper(null);
 
     expect(scrollService.hasVisibleHeight()).toBe(false);
+  });
+
+  it('collapses short and long highlight lists over a viewport-bounded scroll', () => {
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 500,
+    });
+
+    const shortHighlights = document.createElement('div');
+    Object.defineProperty(shortHighlights, 'scrollHeight', { value: 60 });
+    scrollService.setAnimationWrapper(new ElementRef(shortHighlights));
+    scrollService.observeScrollPosition();
+    flushAnimationFrames();
+
+    currentScrollPosition = 30;
+    window.dispatchEvent(new Event('scroll'));
+    flushAnimationFrames();
+
+    expect(
+      shortHighlights.style.getPropertyValue('--highlights-progress')
+    ).toBe('0.5');
+
+    const longHighlights = document.createElement('div');
+    Object.defineProperty(longHighlights, 'scrollHeight', { value: 400 });
+    scrollService.setAnimationWrapper(new ElementRef(longHighlights));
+    flushAnimationFrames();
+
+    currentScrollPosition = 50;
+    window.dispatchEvent(new Event('scroll'));
+    flushAnimationFrames();
+
+    expect(longHighlights.style.getPropertyValue('--highlights-progress')).toBe(
+      '0.5'
+    );
+
+    currentScrollPosition = 100;
+    window.dispatchEvent(new Event('scroll'));
+    flushAnimationFrames();
+
+    expect(longHighlights.style.getPropertyValue('--highlights-progress')).toBe(
+      '1'
+    );
   });
 
   it('observes only once and cancels pending work and listeners on destruction', () => {
