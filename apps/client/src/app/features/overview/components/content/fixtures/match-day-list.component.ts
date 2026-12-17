@@ -69,7 +69,7 @@ const EXTERNAL_MODULES = [RouterLink];
           [height]="24"
         />
       </div>
-      <a [routerLink]="comp.url">
+      <a class="rs-competition-link" [routerLink]="comp.url">
         {{ comp.name | nameLabel }}
       </a>
       <div class="spacer"></div>

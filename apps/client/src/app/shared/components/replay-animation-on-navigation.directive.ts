@@ -1,5 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 
@@ -19,6 +25,8 @@ export class ReplayAnimationOnNavigationDirective {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly replayClass = input('', { alias: 'rsReplayAnimationOnNavigation' });
 
   private animationFrameId: number | null = null;
 
@@ -42,7 +50,9 @@ export class ReplayAnimationOnNavigationDirective {
     if (!browserWindow) return;
 
     const element = this.element.nativeElement;
-    const activeClasses = REPLAYABLE_ANIMATION_CLASSES.filter((className) =>
+    const replayClass = this.replayClass();
+    const classes = replayClass ? [replayClass] : REPLAYABLE_ANIMATION_CLASSES;
+    const activeClasses = classes.filter((className) =>
       element.classList.contains(className)
     );
 

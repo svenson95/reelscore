@@ -186,6 +186,6 @@ export class SearchComponent {
       return linkToMatch(result.data as FixtureDTO);
     }
 
-    return ['/'];
+    return ['/team', String(result.data.team.id)];
   }
 }

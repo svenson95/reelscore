@@ -1,19 +1,26 @@
+import { DatePipe } from '@angular/common';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   signal,
   type WritableSignal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { of } from 'rxjs';
 
 import {
   type CompetitionData,
+  GroupDetailLayoutComponent,
   LeagueService,
   RouteService,
   SELECT_COMPETITION_DATA_FLAT,
-  TabNavigationComponent,
   TabPanelDirective,
-  TabViewComponent,
+  TeamNamePipe,
+  ThemeService,
 } from '@app/shared';
+
+import { CompetitionDetailsService } from './data-access/competition-details.service';
 
 import {
   CompetitionStandingsStore,
@@ -80,16 +87,28 @@ describe('CompetitionPage', () => {
       topAssists: { loadTopAssists: jest.fn() },
     };
 
-    await TestBed.configureTestingModule({ imports: [CompetitionPage] })
+    await TestBed.configureTestingModule({
+      imports: [CompetitionPage],
+      providers: [provideRouter([])],
+    })
       .overrideComponent(CompetitionPage, {
         set: {
           imports: [
-            TabNavigationComponent,
+            DatePipe,
+            GroupDetailLayoutComponent,
             TabPanelDirective,
-            TabViewComponent,
+            TeamNamePipe,
           ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
+            {
+              provide: CompetitionDetailsService,
+              useValue: { load: () => of(null) },
+            },
+            {
+              provide: ThemeService,
+              useValue: { isSystemDark: signal(false) },
+            },
             {
               provide: LeagueService,
               useValue: {
@@ -195,7 +214,7 @@ describe('CompetitionPage', () => {
     expect(
       fixture.nativeElement.querySelector('.tab-panel.slide-in')
     ).not.toBeNull();
-    expect(tabBar.classList).toContain('competition-tabs');
+    expect(tabBar.classList).toContain('group-detail-tabs');
 
     swipe(tabContent, 100, 180);
     fixture.detectChanges();

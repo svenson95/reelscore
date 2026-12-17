@@ -123,6 +123,8 @@ const DISPLAYED_COLUMNS = [
     .name-wrapper {
       @apply flex gap-2;
 
+      &:hover, &:focus-visible { @apply underline; }
+
       span {
         @apply leading-[14px];
       }
@@ -150,12 +152,12 @@ const DISPLAYED_COLUMNS = [
 
       <ng-container matColumnDef="team">
         <th mat-header-cell *matHeaderCellDef class="name-column">
-          <a [routerLink]="competitionLink()">
+          <a class="rs-competition-link" [routerLink]="competitionLink()">
             {{ title() | nameLabel }}
           </a>
         </th>
         <td mat-cell *matCellDef="let element" class="name-column">
-          <div class="name-wrapper">
+          <a class="name-wrapper" [routerLink]="['/team', element.team.id]">
             <div class="team-logo-small">
               <rs-responsive-image
                 [source]="element.team.id | getTeamLogo"
@@ -166,7 +168,7 @@ const DISPLAYED_COLUMNS = [
               />
             </div>
             <span>{{ element.team.name | teamName : 'short' }}</span>
-          </div>
+          </a>
         </td>
       </ng-container>
 

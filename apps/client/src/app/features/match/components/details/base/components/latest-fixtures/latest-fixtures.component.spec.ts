@@ -73,7 +73,9 @@ describe('MatchLatestFixturesComponent', () => {
     expect(teamTables[1].componentInstance.team()).toEqual(
       EXAMPLE_FIXTURE.teams.away
     );
-    expect(teamTables[0].nativeElement.querySelectorAll('a')).toHaveLength(1);
+    expect(
+      teamTables[0].nativeElement.querySelectorAll('.fixture-link')
+    ).toHaveLength(1);
     expect(readElementText(teamTables[1].nativeElement)).toContain(
       'Keine Spiele gefunden'
     );

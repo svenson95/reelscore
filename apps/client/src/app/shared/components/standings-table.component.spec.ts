@@ -119,6 +119,17 @@ describe('StandingsTableComponent', () => {
     expect(rank.goalsDiff).toBe(-4);
   });
 
+  it('links each rendered team to its team page', () => {
+    fixture.detectChanges();
+
+    const links = Array.from(element().querySelectorAll('td.name-column a'));
+    const ranks = EXAMPLE_STANDINGS.league.standings[0];
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      ranks.map((rank) => '/team/' + rank.team.id)
+    );
+  });
+
   it('includes goal difference in the table markup', () => {
     fixture.detectChanges();
 

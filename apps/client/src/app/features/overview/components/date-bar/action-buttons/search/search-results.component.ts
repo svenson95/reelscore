@@ -9,14 +9,11 @@ import {
 import { MatListModule } from '@angular/material/list';
 
 import { TIMEZONE } from '@reelscore-sdk/helpers';
-import type {
-  FixtureDTO,
-  SearchResult,
-  SearchResultGroup,
-} from '@reelscore-sdk/models';
+import type { SearchResult, SearchResultGroup } from '@reelscore-sdk/models';
 
 import {
   getCompetitionLogoSrcSet,
+  getTeamLogo,
   getTeamLogoSrcSet,
   ResponsiveImageComponent,
   RoundLabelPipe,
@@ -97,7 +94,7 @@ const MAT_MODULES = [MatListModule];
             <rs-responsive-image
               [source]="getCompetitionLogo(result)"
               [sourceSet]="getCompetitionLogoSet(result)"
-              altText="league logo"
+              altText=""
               [width]="24"
               [height]="24"
             />
@@ -159,15 +156,14 @@ export class SearchResultsComponent {
   readonly clickEvent = output<SearchResult>();
 
   getCompetitionLogo(result: SearchResult): string {
-    if (result.type === 'competitions') {
-      return result.data.league.logo;
-    }
+    switch (result.type) {
+      case 'competitions':
+      case 'fixtures':
+        return result.data.league.logo;
 
-    if (result.type === 'fixtures') {
-      return (result.data as FixtureDTO).league.logo;
+      case 'teams':
+        return getTeamLogo(result.data.team.id, 48);
     }
-
-    return '';
   }
 
   getCompetitionLogoSet(result: SearchResult): string {
