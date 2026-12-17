@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 
 import { SeoService } from './seo.service';
@@ -23,6 +24,10 @@ describe('SeoService', () => {
 
   it('updates canonical and Open Graph URLs after navigation', async () => {
     TestBed.inject(SeoService).init();
+
+    expect(TestBed.inject(Title).getTitle()).toBe(
+      'reelscore – Live-Fußball & Analysen'
+    );
 
     await TestBed.inject(Router).navigateByUrl('/seo-test?source=home');
 
@@ -52,5 +57,28 @@ describe('SeoService', () => {
     expect(existingCanonicalLink.href).toBe(
       new URL('/seo-test', document.baseURI).href
     );
+  });
+
+  it('sets the default title when the requested page title is empty', () => {
+    const seoService = TestBed.inject(SeoService);
+
+    seoService.setTitle('Bundesliga');
+    seoService.setTitle(undefined);
+
+    expect(TestBed.inject(Title).getTitle()).toBe(
+      'reelscore – Live-Fußball & Analysen'
+    );
+  });
+
+  it('prefixes a dynamic page title with the site name', () => {
+    const seoService = TestBed.inject(SeoService);
+    const title = TestBed.inject(Title);
+    const setTitle = jest.spyOn(title, 'setTitle');
+
+    seoService.setTitle('Bayern vs Dortmund');
+    seoService.setTitle('Bayern vs Dortmund');
+
+    expect(title.getTitle()).toBe('reelscore – Bayern vs Dortmund');
+    expect(setTitle).toHaveBeenCalledTimes(1);
   });
 });

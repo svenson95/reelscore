@@ -15,6 +15,7 @@ import { BehaviorSubject } from 'rxjs';
 
 import { EXAMPLE_FIXTURE } from '@testing/client';
 
+import { SeoService } from '@app/core';
 import { ThemeService } from '@app/shared';
 
 import { LOCALE_PROVIDER } from '../../config/locale.config';
@@ -22,17 +23,23 @@ import { LOCALE_PROVIDER } from '../../config/locale.config';
 import { TeamPage } from './team.page';
 
 describe('TeamPage', () => {
+  const seoServiceMock = {
+    setTitle: jest.fn<void, [string | null | undefined]>(),
+  };
+
   it.each([false, true])(
     'loads fixtures and shows the country only for clubs (national: %s)',
     (national) => {
       const paramMap = new BehaviorSubject(
         convertToParamMap({ teamId: '157' })
       );
+      seoServiceMock.setTitle.mockReset();
       TestBed.configureTestingModule({
         imports: [TeamPage],
         providers: [
           LOCALE_PROVIDER,
           { provide: ThemeService, useValue: { isSystemDark: signal(false) } },
+          { provide: SeoService, useValue: seoServiceMock },
           provideRouter([]),
           provideHttpClient(),
           provideHttpClientTesting(),
@@ -79,6 +86,9 @@ describe('TeamPage', () => {
       expect(root.querySelector('h1')?.textContent).toContain(
         national ? 'Deutschland' : 'Bayern'
       );
+      expect(seoServiceMock.setTitle).toHaveBeenLastCalledWith(
+        national ? 'Deutschland' : 'Bayern'
+      );
       expect(root.querySelector('header .rs-skeleton')).toBeNull();
       const country = root.querySelector('.team-country');
       if (national) {
@@ -99,6 +109,9 @@ describe('TeamPage', () => {
       paramMap.next(convertToParamMap({ teamId: '158' }));
       page.detectChanges();
       expect(root.textContent).toContain('Spiele werden geladen');
+      expect(seoServiceMock.setTitle).toHaveBeenLastCalledWith(
+        national ? 'Deutschland' : 'Bayern'
+      );
 
       http
         .expectOne(
@@ -150,6 +163,7 @@ describe('TeamPage', () => {
       ]);
       page.detectChanges();
       expect(root.querySelector('h1')?.textContent).toContain('Bremen');
+      expect(seoServiceMock.setTitle).toHaveBeenLastCalledWith('Bremen');
       expect(root.querySelector('.team-details')).toBeNull();
       expect(root.textContent).toContain('Keine vergangenen Spiele');
 

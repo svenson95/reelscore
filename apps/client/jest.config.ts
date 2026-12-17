@@ -9,6 +9,7 @@ module.exports = {
     '<rootDir>/vercel/**/*.spec.ts',
   ],
   collectCoverageFrom: [
+    'src/app/core/seo/seo.service.ts',
     'src/app/app.component.ts',
     'src/app/app.config.ts',
     'src/app/app.config.server.ts',
@@ -17,6 +18,8 @@ module.exports = {
     'src/app/config/app-initializer.provider.ts',
     'src/app/features/competition/components/last-fixtures.component.ts',
     'src/app/features/competition/competition.page.ts',
+    'src/app/features/overview/overview.page.ts',
+    'src/app/features/match/match.page.ts',
     'src/app/features/competition/data-access/competition-details.service.ts',
     'src/app/features/match/components/details/base/components/team-coaches/team-coaches.component.ts',
     'src/app/features/match/components/details/after/components/lineups/*.ts',

@@ -12,6 +12,9 @@ import type {
 
 import { EXAMPLE_FIXTURE } from '@testing/client';
 
+import { SeoService } from '@app/core';
+import { shortTeamName } from '@app/shared';
+
 import {
   MatchDetailsComponent,
   MatchHeaderComponent,
@@ -66,6 +69,9 @@ describe('MatchPage', () => {
     loadFixtureFromList: jest.fn<void, [ExtendedFixtureDTO]>(),
     handleInvalidUrl: jest.fn<void, [CompetitionUrl]>(),
   };
+  const seoServiceMock = {
+    setTitle: jest.fn<void, [string | null | undefined]>(),
+  };
 
   const refreshServiceMock = {
     init: jest.fn<void, [FixtureId]>(),
@@ -105,6 +111,7 @@ describe('MatchPage', () => {
           ],
           providers: [
             { provide: MatchFacade, useValue: facadeMock },
+            { provide: SeoService, useValue: seoServiceMock },
             { provide: MatchRefreshService, useValue: refreshServiceMock },
             {
               provide: MatchRealtimeService,
@@ -164,6 +171,44 @@ describe('MatchPage', () => {
 
     expect(header.data()).toBe(EXAMPLE_FIXTURE);
     expect(header.highlights()).toBe(highlights);
+  });
+
+  it('keeps the previous title while a new fixture loads, then updates it', () => {
+    fixture.set({ data: EXAMPLE_FIXTURE, highlights: [] });
+
+    const view = createComponent({
+      fixtureId: String(EXAMPLE_FIXTURE.fixture.id),
+    });
+
+    const expectedTitle = `${shortTeamName(
+      EXAMPLE_FIXTURE.teams.home.name
+    )} vs ${shortTeamName(EXAMPLE_FIXTURE.teams.away.name)}`;
+
+    expect(seoServiceMock.setTitle).toHaveBeenCalledWith(expectedTitle);
+
+    view.componentRef.setInput('fixtureId', 84);
+    view.detectChanges();
+
+    expect(seoServiceMock.setTitle).toHaveBeenLastCalledWith(expectedTitle);
+    expect(seoServiceMock.setTitle).toHaveBeenCalledTimes(1);
+
+    fixture.set({
+      data: {
+        ...EXAMPLE_FIXTURE,
+        fixture: { ...EXAMPLE_FIXTURE.fixture, id: 84 },
+        teams: {
+          home: { ...EXAMPLE_FIXTURE.teams.home, name: 'Arsenal' },
+          away: { ...EXAMPLE_FIXTURE.teams.away, name: 'Chelsea' },
+        },
+      },
+      highlights: [],
+    });
+    view.detectChanges();
+
+    expect(seoServiceMock.setTitle).toHaveBeenLastCalledWith(
+      'Arsenal vs Chelsea'
+    );
+    expect(seoServiceMock.setTitle).toHaveBeenCalledTimes(2);
   });
 
   it('should preload fixture data when the route ID is a string', () => {

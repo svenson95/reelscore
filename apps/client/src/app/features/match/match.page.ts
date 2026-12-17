@@ -8,8 +8,11 @@ import {
 
 import type { CompetitionUrl, FixtureId } from '@reelscore-sdk/models';
 
-import { SkeletonPreviewService } from '@app/core';
-import { ReplayAnimationOnNavigationDirective } from '@app/shared';
+import { SeoService, SkeletonPreviewService } from '@app/core';
+import {
+  ReplayAnimationOnNavigationDirective,
+  shortTeamName,
+} from '@app/shared';
 
 import {
   MatchDetailsComponent,
@@ -76,12 +79,33 @@ export class MatchPage {
   private readonly refreshService = inject(MatchRefreshService);
   private readonly matchRealtimeService = inject(MatchRealtimeService);
   private readonly skeletonPreviewService = inject(SkeletonPreviewService);
+  private readonly seoService = inject(SeoService);
 
   readonly fixture = this.facade.fixture;
   readonly data = this.facade.data;
   readonly error = this.facade.error;
 
   readonly forceSkeletons = this.skeletonPreviewService.showLoading;
+
+  private readonly pageTitleEffect = effect(() => {
+    const fixtureId = this.fixtureId();
+    const fixture = this.fixture();
+    const fixtureData = fixture?.data;
+
+    if (fixtureData === undefined) {
+      if (this.error()) this.seoService.setTitle(undefined);
+      return;
+    }
+
+    if (String(fixtureData.fixture.id) !== String(fixtureId)) {
+      return;
+    }
+
+    const home = shortTeamName(fixtureData.teams.home.name);
+    const away = shortTeamName(fixtureData.teams.away.name);
+
+    this.seoService.setTitle(`${home} vs ${away}`);
+  });
 
   private readonly loadFixtureEffect = effect(() => {
     const fixtureId = this.fixtureId();

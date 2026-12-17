@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   inject,
   type OnDestroy,
   type OnInit,
@@ -8,12 +9,17 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { getTodayDateString } from '@reelscore-sdk/helpers';
+
+import { SeoService } from '@app/core';
+
 import type { RouteReuseLifecycle } from '../../config';
 
 import { DateBarComponent, OverviewContentComponent } from './components';
 import {
   OVERVIEW_SERVICE_PROVIDERS,
   OverviewRefreshService,
+  SelectedDateService,
 } from './data-access';
 
 @Component({
@@ -39,6 +45,13 @@ export class OverviewPage implements OnInit, OnDestroy, RouteReuseLifecycle {
 
   private readonly overviewContent = viewChild(OverviewContentComponent);
   private readonly refreshService = inject(OverviewRefreshService);
+  private readonly selectedDateService = inject(SelectedDateService);
+  private readonly seoService = inject(SeoService);
+
+  private readonly pageTitleEffect = effect(() => {
+    this.selectedDateService.selectedDay();
+    this.updatePageTitle();
+  });
 
   ngOnInit(): void {
     this.refreshService.init();
@@ -55,5 +68,16 @@ export class OverviewPage implements OnInit, OnDestroy, RouteReuseLifecycle {
 
   onRouteAttach(): void {
     this.animateNavigation.set(true);
+    this.updatePageTitle();
+  }
+
+  private updatePageTitle(): void {
+    const selectedDay = this.selectedDateService.selectedDay();
+    const dateTitle =
+      selectedDay === getTodayDateString()
+        ? undefined
+        : selectedDay.split('-').reverse().join('.');
+
+    this.seoService.setTitle(dateTitle);
   }
 }

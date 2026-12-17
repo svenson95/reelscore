@@ -1,19 +1,24 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Meta } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 
 import { filter } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
+  private readonly titlePrefix = 'reelscore – ';
+  private readonly defaultTitle = this.titlePrefix + 'Live-Fußball & Analysen';
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly meta = inject(Meta);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
+  private currentTitle = this.title.getTitle();
 
   init(): void {
+    this.setTitle(undefined);
     this.router.events
       .pipe(
         filter(
@@ -22,6 +27,18 @@ export class SeoService {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => this.updateCanonicalUrl());
+  }
+
+  setTitle(title: string | null | undefined): void {
+    const pageTitle = title?.trim();
+    const nextTitle = pageTitle
+      ? this.titlePrefix + pageTitle
+      : this.defaultTitle;
+
+    if (nextTitle === this.currentTitle) return;
+
+    this.title.setTitle(nextTitle);
+    this.currentTitle = nextTitle;
   }
 
   private updateCanonicalUrl(): void {
