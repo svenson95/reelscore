@@ -4,6 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import {
   getTeamLogo,
@@ -20,7 +21,7 @@ export type MatchHeaderTeam = {
 @Component({
   selector: 'rs-match-info-team',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResponsiveImageComponent, TeamNamePipe],
+  imports: [ResponsiveImageComponent, RouterLink, TeamNamePipe],
   styles: `
     :host {
       @apply flex h-[104px] flex-1 flex-col justify-center gap-2 text-rs-font-size-body-2 sm:text-rs-font-size-body-1;
@@ -59,7 +60,11 @@ export type MatchHeaderTeam = {
 
     <span class="team-name">
       @if (team(); as teamData) {
-      {{ teamData.name | teamName }}
+      <a
+        class="hover:underline focus-visible:underline"
+        [routerLink]="['/team', teamData.id]"
+        >{{ teamData.name | teamName }}</a
+      >
       } @else {
       <span class="team-name-placeholder" aria-hidden="true">
         <span class="rs-skeleton team-name-placeholder-line w-full"></span>

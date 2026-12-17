@@ -1,6 +1,7 @@
 import type { FlattenMaps } from 'mongoose';
 
 import {
+  COMPETITION_ID,
   COMPETITION_ROUNDS,
   STATUS_VALUE_ABANDONED,
   STATUS_VALUE_CANCELLED,
@@ -17,8 +18,10 @@ import {
 import type {
   CompetitionId,
   CompetitionRound,
+  ExtendedFixtureDTO,
   FixtureDateString,
   FixtureDTO,
+  TeamId,
 } from '@reelscore-sdk/models';
 
 import { Fixtures } from './fixtures.model';
@@ -88,6 +91,26 @@ export class FixturesController {
       },
     ],
   });
+
+  async getByTeam(
+    teamId: TeamId,
+    type: CompetitionRequestType
+  ): Promise<ExtendedFixtureDTO[]> {
+    const resultFilter =
+      type === 'last'
+        ? this.getFixturesWithResultQuery()
+        : this.getFixturesWithoutResultQuery();
+
+    return Fixtures.find({
+      'league.id': { $in: Object.values(COMPETITION_ID) },
+      $or: [{ 'teams.home.id': teamId }, { 'teams.away.id': teamId }],
+      $and: [resultFilter],
+    })
+      .sort({ 'fixture.timestamp': type === 'last' ? -1 : 1, 'fixture.id': 1 })
+      .limit(30)
+      .lean<ExtendedFixtureDTO[]>()
+      .exec();
+  }
 
   async getByDate(date: FixtureDateString): Promise<FixtureDTO[]> {
     const fixtures = await this.fixturesService.findByDate(date);

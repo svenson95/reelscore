@@ -15,6 +15,7 @@ jest.mock('./fixture.controller', () => ({
 
 jest.mock('./fixtures.controller', () => ({
   FixturesController: jest.fn().mockImplementation(() => ({
+    getByTeam: jest.fn().mockResolvedValue([]),
     getByDate: jest.fn().mockResolvedValue([]),
     competitionFixtures: jest.fn().mockResolvedValue([]),
   })),
@@ -96,6 +97,44 @@ describe('GET /head-to-head', () => {
     await request(app)
       .get('/head-to-head')
       .query({ fixture: '42' })
+      .expect(500);
+  });
+});
+
+describe('GET /by-team', () => {
+  it.each([
+    {},
+    { team: '2.5', type: 'last' },
+    { team: '9007199254740992', type: 'last' },
+    { team: '157', type: 'other' },
+  ])('rejects invalid parameters %j', async (query) => {
+    await request(app).get('/by-team').query(query).expect(400);
+  });
+
+  it('passes validated parameters to the fixture controller', async () => {
+    const getByTeam = jest.fn().mockResolvedValue([{ fixture: { id: 1 } }]);
+    jest
+      .mocked(FixturesController)
+      .mockImplementationOnce(() => ({ getByTeam } as never));
+
+    await request(app)
+      .get('/by-team')
+      .query({ team: '157', type: 'next' })
+      .expect(200)
+      .expect([{ fixture: { id: 1 } }]);
+
+    expect(getByTeam).toHaveBeenCalledWith(157, 'next');
+  });
+
+  it('forwards lookup errors to Express', async () => {
+    const getByTeam = jest.fn().mockRejectedValue(new Error('Lookup failed'));
+    jest
+      .mocked(FixturesController)
+      .mockImplementationOnce(() => ({ getByTeam } as never));
+
+    await request(app)
+      .get('/by-team')
+      .query({ team: '157', type: 'last' })
       .expect(500);
   });
 });

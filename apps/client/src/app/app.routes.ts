@@ -29,6 +29,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'team/:teamId',
+    loadComponent: () =>
+      import('./features/team/team.page').then((m) => m.TeamPage),
+  },
+  {
     path: '**',
     redirectTo: redirectToToday,
   },

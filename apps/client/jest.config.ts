@@ -19,6 +19,8 @@ module.exports = {
     'src/app/features/match/components/details/base/components/team-coaches/team-coaches.component.ts',
     'src/app/features/match/components/details/after/components/lineups/*.ts',
     'src/app/features/match/components/match-header/match-header.component.ts',
+    'src/app/features/match/components/match-header/components/match-info/components/match-info-team.component.ts',
+    'src/app/features/team/*.ts',
     'src/app/features/match/components/match-header/data-access/scroll.service.ts',
     'src/app/features/match/data-access/http/fixture-lineups.service.ts',
     'src/app/features/match/state/fixture-lineups.store.ts',
