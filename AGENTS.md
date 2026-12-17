@@ -77,11 +77,14 @@ Read [the documentation index](docs/README.md) and relevant existing decisions f
 - Prefer one primary responsibility per file. Components render UI; move independent domain calculations and orchestration into the appropriate helper, facade, or service.
 - Use standalone components for new UI. Angular 21 defaults to standalone, so omit redundant `standalone: true`. Set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly for new components; it is not the default in Angular 21.
 - Prefer `inject()`, signal inputs with `input()` / `input.required()`, and `output()` for new component APIs. Preserve existing bindings when modifying components.
-- Group dependencies and Angular properties before methods. Mark stable references `readonly`, use `private` for implementation details, and `protected` for template-only members.
+- Follow the [Angular style guide for member organization](https://angular.dev/style-guide#group-angular-specific-properties-before-methods). Keep injected dependencies, inputs, outputs, and queries easy to find near the top of the class. Place fields before methods.
+- As a project default, group injected dependencies first, followed by inputs, outputs, and queries, then local state and derived values, then effect fields. Use blank lines between groups. Preserve initialization dependencies and side-effect order when applying this default.
+- Mark stable references `readonly`, use `private` for implementation details, and `protected` for template-only members.
 - Keep event handler names focused on the action they perform.
-- Keep templates easy to read. Prefer `@if`, `@for`, and `@switch`; track lists by stable domain identity. Use direct class/style bindings and move complex transformations out of templates.
+- Keep templates easy to read. Prefer `@if`, `@for`, and `@switch`; track lists by stable domain identity. Use direct bindings for semantic state classes and move complex transformations out of templates.
 - Keep lifecycle hooks short and implement the corresponding lifecycle interfaces. Prefer decorator `host` metadata for new host bindings and listeners.
 - Keep feature routes lazy using the existing router setup. Preserve URL parameters, route reuse, and navigation behavior.
+- Keep styling out of templates unless the user explicitly requests it. Use semantic class names and put visual rules in the component stylesheet or shared design tokens. This includes Tailwind utility classes, inline styles, and style bindings.
 - Follow neighboring components for inline versus external templates/styles. Reuse Angular Material, Tailwind utilities, and existing `rs-*` design tokens.
 - Prefer typed Reactive Forms for new forms. Do not introduce APIs described as stable only in a newer Angular release, such as Angular 22 Signal Forms or `@Service`.
 - Use semantic HTML, keyboard interaction, meaningful accessible names, and appropriate focus management. Preserve visible focus, contrast, and reduced-motion support when changing interactive UI.
@@ -150,6 +153,7 @@ Choose checks according to the changed behavior. Run them only after the user ma
 | API E2E                        | `npx nx e2e api-e2e`                                     |
 | Format check for touched files | `npx prettier --check <files>`                           |
 
+- Require at least 90% SonarQube Coverage on New Code for each pull request. Cover changed behavior and ensure the CI coverage reports include the affected production files. Review the coverage on changed lines and branches before committing.
 - Jest is the configured unit/component runner; Playwright covers browser workflows and Supertest is available for HTTP behavior. Reuse existing test setup, factories, and page objects.
 - Prefer a small number of tests for observable behavior, business rules, and critical failures or lifecycle cases. Do not mirror private implementation details or add brittle snapshots to inflate coverage.
 - For regressions, cover the failing behavior. For stream/subscription changes, cover relevant disconnect, cancellation, teardown, or fallback scenarios.
