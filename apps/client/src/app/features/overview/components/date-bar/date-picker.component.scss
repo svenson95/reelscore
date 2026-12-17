@@ -109,6 +109,7 @@ select,
 }
 
 select {
+  color-scheme: inherit;
   width: 100%;
   padding-inline: 0.125rem;
   border: 0;
@@ -126,10 +127,11 @@ select {
       )
       right 0.2rem center / 0.625rem 0.3125rem no-repeat;
   }
-}
 
-option:enabled:not(:checked) {
-  color: var(--rs-color-text-1);
+  // Let the browser choose the popup text color for the active color scheme.
+  &:open {
+    color: revert;
+  }
 }
 
 .calendar-step {
