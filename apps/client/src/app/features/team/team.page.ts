@@ -1,10 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+} from '@angular/core';
 
+import { SeoService } from '@app/core';
 import {
   FixtureGroupsComponent,
   getTeamLogo,
   getTeamLogoSrcSet,
   GroupDetailLayoutComponent,
+  shortTeamName,
   type TabNavigationItem,
   TabPanelDirective,
   TeamNamePipe,
@@ -73,6 +80,16 @@ import { TeamFacade } from './state/team.facade';
 })
 export class TeamPage {
   protected readonly teamFacade = inject(TeamFacade);
+  private readonly seoService = inject(SeoService);
+
+  private readonly pageTitleEffect = effect(() => {
+    const teamState = this.teamFacade.state();
+
+    if (teamState === undefined || teamState === null) return;
+
+    const teamName = teamState.team?.name;
+    this.seoService.setTitle(teamName ? shortTeamName(teamName) : undefined);
+  });
 
   protected readonly teamLogo = getTeamLogo;
   protected readonly teamLogoSet = getTeamLogoSrcSet;

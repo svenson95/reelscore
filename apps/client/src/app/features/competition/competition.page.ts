@@ -11,6 +11,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 import { catchError, of, startWith, switchMap } from 'rxjs';
 
+import { SeoService } from '@app/core';
 import {
   getCompetitionLogo,
   getCompetitionLogoSrcSet,
@@ -127,6 +128,7 @@ export class CompetitionPage extends CompetitionRouteContext {
   private readonly competitionDetailsService = inject(
     CompetitionDetailsService
   );
+  private readonly seoService = inject(SeoService);
 
   protected readonly tabNavigationItems: readonly TabNavigationItem[] = [
     { label: 'Ergebnisse', icon: 'playlist_add_check' },
@@ -188,6 +190,8 @@ export class CompetitionPage extends CompetitionRouteContext {
 
   private readonly leagueEffect = effect(() => {
     const competition = this.leagueService.selectedLeague();
+
+    this.seoService.setTitle(competition?.label);
 
     if (!competition) return;
 

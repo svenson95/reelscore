@@ -12,6 +12,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { SeoService } from '@app/core';
 import {
   type CompetitionData,
   GroupDetailLayoutComponent,
@@ -78,6 +79,7 @@ describe('CompetitionPage', () => {
     topScorers: { loadTopScorers: jest.Mock };
     topAssists: { loadTopAssists: jest.Mock };
   };
+  const seoService = { setTitle: jest.fn<void, [string | null | undefined]>() };
 
   beforeEach(async () => {
     selectedLeague = signal<CompetitionData | undefined>(undefined);
@@ -130,6 +132,7 @@ describe('CompetitionPage', () => {
             { provide: CompetitionStandingsStore, useValue: stores.standings },
             { provide: TopScorersStore, useValue: stores.topScorers },
             { provide: TopAssistsStore, useValue: stores.topAssists },
+            { provide: SeoService, useValue: seoService },
           ],
         },
       })
@@ -217,6 +220,37 @@ describe('CompetitionPage', () => {
     expect(stores.topAssists.loadTopAssists).toHaveBeenCalledWith(
       competition.id
     );
+  });
+
+  it('updates the title for the selected competition and restores the fallback when the route changes', () => {
+    const [competition, nextCompetition] = SELECT_COMPETITION_DATA_FLAT;
+    const fixture = TestBed.createComponent(CompetitionPage);
+
+    fixture.detectChanges();
+    route.set(`/competition/${competition.url}`);
+    TestBed.tick();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne(
+        (request) =>
+          request.url.endsWith('/competitions/by-id') &&
+          request.params.get('competition') === String(competition.id)
+      )
+      .flush(null);
+
+    expect(seoService.setTitle).toHaveBeenCalledWith(competition.label);
+
+    route.set(`/competition/${nextCompetition.url}`);
+    TestBed.tick();
+
+    expect(seoService.setTitle).toHaveBeenLastCalledWith(nextCompetition.label);
+    TestBed.inject(HttpTestingController)
+      .expectOne(
+        (request) =>
+          request.url.endsWith('/competitions/by-id') &&
+          request.params.get('competition') === String(nextCompetition.id)
+      )
+      .flush(null);
   });
 
   it('keeps visited content mounted while switching competition tabs', () => {
