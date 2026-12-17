@@ -1,4 +1,9 @@
 import { DatePipe } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   signal,
@@ -6,8 +11,6 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-
-import { of } from 'rxjs';
 
 import {
   type CompetitionData,
@@ -89,7 +92,12 @@ describe('CompetitionPage', () => {
 
     await TestBed.configureTestingModule({
       imports: [CompetitionPage],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        CompetitionDetailsService,
+      ],
     })
       .overrideComponent(CompetitionPage, {
         set: {
@@ -101,10 +109,6 @@ describe('CompetitionPage', () => {
           ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
-            {
-              provide: CompetitionDetailsService,
-              useValue: { load: () => of(null) },
-            },
             {
               provide: ThemeService,
               useValue: { isSystemDark: signal(false) },
@@ -132,6 +136,59 @@ describe('CompetitionPage', () => {
       .compileComponents();
   });
 
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('shows the latest season and country, and clears details after a failed request', () => {
+    const [competition, nextCompetition] = SELECT_COMPETITION_DATA_FLAT;
+    const fixture = TestBed.createComponent(CompetitionPage);
+    const root: HTMLElement = fixture.nativeElement;
+    const http = TestBed.inject(HttpTestingController);
+
+    route.set(`/competition/${competition.url}`);
+    fixture.detectChanges();
+    TestBed.tick();
+
+    expect(
+      root.querySelector('.competition-details')?.getAttribute('aria-busy')
+    ).toBe('true');
+    http
+      .expectOne(
+        (request) =>
+          request.url.endsWith('/competitions/by-id') &&
+          request.params.get('competition') === String(competition.id)
+      )
+      .flush({
+        country: { name: 'Germany' },
+        seasons: [
+          { year: 2025, start: '2025-08-01', end: '2026-05-01' },
+          { year: 2026, start: '2026-08-01', end: '2027-05-01' },
+          { year: 2024, start: '2024-08-01', end: '2025-05-01' },
+        ],
+      });
+    fixture.detectChanges();
+
+    expect(root.querySelector('.competition-country')?.textContent).toContain(
+      'Deutschland'
+    );
+    expect(root.querySelector('.competition-details')?.textContent).toContain(
+      'Saison 2026'
+    );
+
+    route.set(`/competition/${nextCompetition.url}`);
+    TestBed.tick();
+    http
+      .expectOne(
+        (request) =>
+          request.params.get('competition') === String(nextCompetition.id)
+      )
+      .flush(null, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+
+    expect(
+      root.querySelector('.competition-details')?.textContent?.trim()
+    ).toBe('');
+  });
+
   it('loads each data store when the selected competition changes', () => {
     const competition = SELECT_COMPETITION_DATA_FLAT[0];
     const fixture = TestBed.createComponent(CompetitionPage);
@@ -139,6 +196,10 @@ describe('CompetitionPage', () => {
 
     route.set(`/competition/${competition.url}`);
     TestBed.tick();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.url.endsWith('/competitions/by-id'))
+      .flush(null);
 
     expect(stores.lastFixtures.loadLastFixtures).toHaveBeenCalledWith(
       competition.id

@@ -107,20 +107,44 @@ describe('TeamPage', () => {
         )
         .flush(null);
       request('158', 'last').flush([]);
+      const upcomingFixture = {
+        ...EXAMPLE_FIXTURE,
+        teams: {
+          home: {
+            ...EXAMPLE_FIXTURE.teams.home,
+            id: 157,
+            name: 'Bayern Munich',
+          },
+          away: {
+            ...EXAMPLE_FIXTURE.teams.away,
+            id: 158,
+            name: 'Werder Bremen',
+          },
+        },
+      };
+      const upcomingFixtures = Array.from({ length: 6 }, (_, index) => ({
+        ...upcomingFixture,
+        fixture: {
+          ...upcomingFixture.fixture,
+          id: 1000 + index,
+        },
+      }));
       request('158', 'next').flush([
         {
-          ...EXAMPLE_FIXTURE,
-          teams: {
-            home: {
-              ...EXAMPLE_FIXTURE.teams.home,
-              id: 157,
-              name: 'Bayern Munich',
-            },
-            away: {
-              ...EXAMPLE_FIXTURE.teams.away,
-              id: 158,
-              name: 'Werder Bremen',
-            },
+          ...upcomingFixture,
+          fixture: { ...upcomingFixture.fixture, id: 1007 },
+          league: { ...upcomingFixture.league, id: 78, name: 'Bundesliga' },
+        },
+        ...upcomingFixtures,
+        {
+          ...upcomingFixture,
+          fixture: {
+            ...upcomingFixture.fixture,
+            id: 1006,
+          },
+          league: {
+            ...upcomingFixture.league,
+            season: upcomingFixture.league.season - 1,
           },
         },
       ]);
@@ -128,6 +152,38 @@ describe('TeamPage', () => {
       expect(root.querySelector('h1')?.textContent).toContain('Bremen');
       expect(root.querySelector('.team-details')).toBeNull();
       expect(root.textContent).toContain('Keine vergangenen Spiele');
+
+      root
+        .querySelector<HTMLButtonElement>('button[aria-label="Spielplan"]')
+        ?.click();
+      page.detectChanges();
+
+      const groups = root.querySelectorAll('rs-fixture-group');
+      expect(groups).toHaveLength(2);
+      const group = groups[0];
+      const visibleFixtures = () =>
+        group?.querySelectorAll('rs-fixture-list-item').length;
+      expect(visibleFixtures()).toBe(5);
+      const buttons = () => Array.from(group?.querySelectorAll('button') ?? []);
+      const clickAction = (label: string) => {
+        const button = buttons().find(
+          (item) => item.textContent?.trim() === label
+        );
+        expect(button).toBeDefined();
+        button?.click();
+        page.detectChanges();
+      };
+
+      clickAction('Weitere Spiele anzeigen');
+      expect(visibleFixtures()).toBe(6);
+      expect(
+        buttons().map((button) => button.textContent?.trim())
+      ).not.toContain('Weitere Spiele anzeigen');
+      clickAction('Einklappen');
+      expect(visibleFixtures()).toBe(5);
+      expect(buttons().map((button) => button.textContent?.trim())).toContain(
+        'Weitere Spiele anzeigen'
+      );
 
       paramMap.next(convertToParamMap({ teamId: 'invalid' }));
       page.detectChanges();
