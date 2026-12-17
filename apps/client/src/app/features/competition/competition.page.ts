@@ -58,7 +58,7 @@ import {
   ],
   providers: [...SERVICE_PROVIDERS, ...STORE_PROVIDERS],
   styles: `
-    .competition-details { @apply mt-1 flex flex-col gap-1 text-rs-font-size-body-2; }
+    .competition-details { @apply mt-1 flex flex-col gap-1; }
     .competition-season-dates { @apply block; }
     .competition-country { @apply flex items-center gap-2; }
     .country-placeholder, .season-placeholder { @apply my-0.5 h-3 max-w-full; }

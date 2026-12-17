@@ -36,17 +36,13 @@ import { TabViewComponent } from './tab-view.component';
     :host { @apply block min-h-[70vh]; }
     header { @apply relative flex justify-center items-center mb-5; }
     header.has-details { @apply gap-4 px-3 pt-12; }
-    .details { @apply w-60 min-w-0 break-words; }
+    .details { @apply w-60 min-w-0 break-words text-rs-font-size-body-2 max-sm:text-rs-font-size-body-3; }
     rs-back-button { @apply absolute top-3 left-3 z-10; }
     .image-wrapper { @apply grid place-items-center w-32 h-32 shrink-0 bg-rs-button-bg my-5 rounded-full shadow-rs; }
     .has-details .image-wrapper:not(.compact) { @apply w-24 h-24 sm:w-32 sm:h-32; }
     .image-wrapper.compact { @apply w-24 h-24; }
     .image-wrapper:not(.compact) rs-responsive-image { @apply h-12 w-12 sm:h-16 sm:w-16; }
-    h1 { @apply text-xl font-semibold; }
-    @media (max-width: 39.999rem) {
-      .details h1 { font-size: var(--rs-font-size-body-1); }
-      .details { font-size: var(--rs-font-size-body-3); }
-    }
+    h1 { @apply text-rs-font-size-body-1 max-sm:text-rs-font-size-body-2; }
     .logo-placeholder { @apply rounded-full; }
     .title-placeholder { @apply mb-1 h-5 w-36 max-w-full; }
     .competition-title { @apply sr-only; }

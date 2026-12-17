@@ -10,7 +10,7 @@ import { getNationalityFlagUrl, TeamNamePipe } from '@app/shared';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DecimalPipe, TeamNamePipe],
   styles: `
-    .team-details { @apply mt-1 flex flex-col gap-1 text-rs-font-size-body-2; }
+    .team-details { @apply mt-1 flex flex-col gap-1; }
     .team-country { @apply flex items-center gap-2; }
     .detail-placeholder { @apply my-0.5 h-3 max-w-full; }
     .country-placeholder { @apply w-24; }
