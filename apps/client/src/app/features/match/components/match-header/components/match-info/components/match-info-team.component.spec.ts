@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import {
   EXAMPLE_FIXTURE,
@@ -10,7 +11,10 @@ import { MatchInfoTeamComponent } from './match-info-team.component';
 
 describe('MatchInfoTeamComponent', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [MatchInfoTeamComponent] });
+    TestBed.configureTestingModule({
+      imports: [MatchInfoTeamComponent],
+      providers: [provideRouter([])],
+    });
   });
 
   it('replaces loading placeholders with the team name and accessible logo, and resets on removal', () => {
@@ -33,6 +37,9 @@ describe('MatchInfoTeamComponent', () => {
     expect(readElementText(componentFixture.nativeElement)).toContain(
       'Arsenal'
     );
+    expect(
+      componentFixture.nativeElement.querySelector('a').getAttribute('href')
+    ).toBe('/team/42');
     expect(componentFixture.nativeElement.querySelector('img').alt).toBe(
       'Arsenal logo'
     );

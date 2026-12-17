@@ -14,53 +14,31 @@ import {
 } from '@reelscore-sdk/helpers';
 import type { CompetitionId } from '@reelscore-sdk/models';
 
-import {
-  LeagueService,
-  PageTitleComponent,
-  ReplayAnimationOnNavigationDirective,
-} from '@app/shared';
+import { FixtureGroupsComponent, LeagueService } from '@app/shared';
 
 import { LastFixturesStore } from '../state';
-
-import { FixturesListComponent } from './fixtures-list.component';
 
 @Component({
   selector: 'rs-competition-last-fixtures',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MatButtonModule,
-    PageTitleComponent,
-    FixturesListComponent,
-    ReplayAnimationOnNavigationDirective,
-  ],
+  imports: [MatButtonModule, FixtureGroupsComponent],
   styles: `
-    :host { @apply flex flex-col gap-rs1 pb-rs1 overflow-visible; }
-    .list-container { @apply flex flex-wrap gap-rs2 px-3 items-start justify-center; }
+    :host { @apply flex flex-col gap-rs1 overflow-visible; }
     button { @apply mt-1 mx-3 shadow-rs; }
   `,
   template: `
-    <rs-page-title title="Ergebnisse"></rs-page-title>
-
-    @let fixtureGroups = fixturesData(); @if (fixtureGroups !== null) { @if
-    (fixtureGroups.length > 0) {
-    <div class="list-container animate-fade-in" rsReplayAnimationOnNavigation>
-      @for (fixtureGroup of fixtureGroups; track $index) {
-      <rs-competition-fixtures-list
-        [fixtures]="fixtureGroup"
-        [competition]="competitionId()"
-      />
-      }
-    </div>
-    } @else {
-    <p class="no-data">Keine vergangenen Spiele</p>
-    } @if (showLoadAllButton()) {
+    <rs-fixture-groups
+      title="Ergebnisse"
+      [groups]="fixturesData()"
+      [loading]="isLoading()"
+      [error]="!!error()"
+      emptyLabel="Keine vergangenen Spiele"
+      errorLabel="Ergebnisse konnten nicht geladen werden."
+    />
+    @if (fixturesData() !== null && showLoadAllButton()) {
     <button mat-flat-button (click)="loadAllLastFixtures(competitionId())">
       Alle anzeigen
     </button>
-    } } @else if (isLoading()) {
-    <p class="no-data">Spiele werden geladen ...</p>
-    } @else if (error()) {
-    <p class="no-data">Ergebnisse konnten nicht geladen werden.</p>
     }
   `,
 })

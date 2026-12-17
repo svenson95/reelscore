@@ -380,3 +380,39 @@ describe('FixturesController competition fixtures', () => {
     );
   });
 });
+
+describe('FixturesController team fixtures', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    ['last', -1, '$or'],
+    ['next', 1, '$and'],
+  ] as const)(
+    'loads %s matches for either side across competitions',
+    async (type, direction, resultOperator) => {
+      const fixtures = [{ fixture: { id: 1 } }, { fixture: { id: 2 } }];
+      const exec = jest.fn().mockResolvedValue(fixtures);
+      const lean = jest.fn().mockReturnValue({ exec });
+      const limit = jest.fn().mockReturnValue({ lean });
+      const sort = jest.fn().mockReturnValue({ limit });
+      const find = jest
+        .spyOn(Fixtures, 'find')
+        .mockReturnValue({ sort } as never);
+
+      await expect(
+        new FixturesController().getByTeam(157, type)
+      ).resolves.toEqual(fixtures);
+
+      expect(find).toHaveBeenCalledWith({
+        'league.id': { $in: Object.values(COMPETITION_ID) },
+        $or: [{ 'teams.home.id': 157 }, { 'teams.away.id': 157 }],
+        $and: [{ [resultOperator]: expect.any(Array) }],
+      });
+      expect(sort).toHaveBeenCalledWith({
+        'fixture.timestamp': direction,
+        'fixture.id': 1,
+      });
+      expect(limit).toHaveBeenCalledWith(30);
+    }
+  );
+});

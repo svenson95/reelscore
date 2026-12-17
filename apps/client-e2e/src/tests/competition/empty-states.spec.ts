@@ -6,6 +6,17 @@ test.describe('Competition Page', () => {
   test('loads competition data and shows the empty states across its tabs', async ({
     page,
   }) => {
+    await page.route('**/competitions/by-id**', (route) =>
+      route.fulfill({
+        json: {
+          country: { name: 'Germany' },
+          seasons: [
+            { year: 2026, start: '2026-08-28', end: '2027-05-22' },
+            { year: 2025, start: '2025-08-22', end: '2026-05-16' },
+          ],
+        },
+      })
+    );
     await page.route('**/fixtures/competition-fixtures**', (route) =>
       route.fulfill({ json: [] })
     );
@@ -55,6 +66,10 @@ test.describe('Competition Page', () => {
     await competitionPage.goto('bundesliga');
 
     await expect(competitionPage.root).toBeVisible();
+    await expect(competitionPage.root.getByText('Deutschland')).toBeVisible();
+    await expect(
+      competitionPage.root.getByText(/28\.08\.2026\s+–\s+22\.05\.2027/)
+    ).toBeVisible();
     await competitionPage.expectTabCount(4);
     await expect(page.getByText('Keine vergangenen Spiele')).toBeVisible();
 

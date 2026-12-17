@@ -16,7 +16,7 @@ describe('app routes', () => {
     expect(wildcardRoute?.redirectTo).toBe(redirectToToday);
   });
 
-  it('keeps the match, overview, and competition pages lazy-loaded', async () => {
+  it('keeps the match, overview, competition, and team pages lazy-loaded', async () => {
     const matchRoute = routes.find(
       (route) => route.path === ':date/:competitionUrl/:fixtureId'
     );
@@ -25,6 +25,9 @@ describe('app routes', () => {
       (route) => route.path === 'competition/:competitionUrl'
     );
 
+    const teamRoute = routes.find((route) => route.path === 'team/:teamId');
+
+    await expect(teamRoute?.loadComponent?.()).resolves.toBeDefined();
     await expect(matchRoute?.loadComponent?.()).resolves.toBeDefined();
     await expect(overviewRoute?.loadComponent?.()).resolves.toBeDefined();
     await expect(competitionRoute?.loadComponent?.()).resolves.toBeDefined();

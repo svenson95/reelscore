@@ -1,3 +1,4 @@
+export * from './competitions/competitions.route';
 export * from './database.helper';
 export * from './database.middleware';
 export * from './date.helper';

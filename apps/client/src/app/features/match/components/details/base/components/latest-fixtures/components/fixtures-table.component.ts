@@ -7,7 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { MatRippleModule } from '@angular/material/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import type {
   ExtendedFixtureDTO,
@@ -34,6 +34,7 @@ const EXTERNAL_MODULES = [DatePipe, MatRippleModule];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ...EXTERNAL_MODULES,
+    RouterLink,
     TeamNamePipe,
     CheckScorePipe,
     ResultLabelComponent,
@@ -46,12 +47,13 @@ const EXTERNAL_MODULES = [DatePipe, MatRippleModule];
     }
     .team-header { @apply flex items-center gap-3 p-2 pb-4 mb-2 border-b font-semibold text-rs-font-size-body-2; }
     .team-header.away { @apply flex-row-reverse text-right; }
-    a {
+    .team-link:hover, .team-link:focus-visible { @apply underline; }
+    .fixture-link {
       @apply flex flex-col p-2 gap-1;
     }
-    a + a { @apply border-t; }
+    .fixture-link + .fixture-link { @apply border-t; }
     .first-fixture-without-team-header { @apply rounded-t-rs; }
-    a:last-of-type { @apply rounded-b-rs; }
+    .fixture-link:last-of-type { @apply rounded-b-rs; }
     .match-row {
       @apply grid items-center gap-x-2;
       grid-template-columns: minmax(0, 1fr) 17px auto 17px minmax(0, 1fr);
@@ -82,10 +84,13 @@ const EXTERNAL_MODULES = [DatePipe, MatRippleModule];
         [width]="14"
         [height]="14"
       />
-      <span>{{ team().name | teamName }}</span>
+      <a class="team-link" [routerLink]="['/team', team().id]">{{
+        team().name | teamName
+      }}</a>
     </div>
     } @for(match of fixtures(); track match.fixture.id; let isFirst = $first) {
     <a
+      class="fixture-link"
       mat-ripple
       [href]="fixtureHref(match)"
       (click)="navigateToMatch($event, match)"

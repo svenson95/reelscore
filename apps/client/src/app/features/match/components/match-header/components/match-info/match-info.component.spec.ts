@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import {
   EXAMPLE_FIXTURE,
@@ -10,7 +11,10 @@ import { MatchInfoComponent } from './match-info.component';
 
 describe('MatchInfoComponent', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [MatchInfoComponent] });
+    TestBed.configureTestingModule({
+      imports: [MatchInfoComponent],
+      providers: [provideRouter([])],
+    });
   });
 
   it('renders team placeholders without a status while no fixture is available', () => {

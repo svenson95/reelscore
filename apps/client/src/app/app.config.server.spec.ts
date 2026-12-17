@@ -21,7 +21,7 @@ describe('server application configuration', () => {
     expect(config.providers?.length).toBeGreaterThan(0);
   });
 
-  it('keeps match and competition pages client-rendered', () => {
+  it('keeps match, competition, and team pages client-rendered', () => {
     expect(serverRoutes).toEqual([
       {
         path: ':date/:competitionUrl/:fixtureId',
@@ -29,6 +29,10 @@ describe('server application configuration', () => {
       },
       {
         path: 'competition/:competitionUrl',
+        renderMode: RenderMode.Client,
+      },
+      {
+        path: 'team/:teamId',
         renderMode: RenderMode.Client,
       },
       {

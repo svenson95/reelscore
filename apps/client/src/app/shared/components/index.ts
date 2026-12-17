@@ -1,5 +1,7 @@
 export * from './back-button/back-button.component';
+export * from './fixture-list/fixture-groups.component';
 export * from './fixture-list/fixture-list.component';
+export * from './group-detail-layout.component';
 export * from './page-title.component';
 export * from './refresh-ticker/refresh-ticker.component';
 export * from './replay-animation-on-navigation.directive';

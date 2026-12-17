@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 
 import {
+  competitions,
   databaseMiddleware,
   fixtureEvents,
   fixtureLineups,
@@ -10,6 +11,7 @@ import {
   fixturesStatistics,
   standings,
   teamCoaches,
+  teams,
   topAssists,
   topScorers,
 } from './database';
@@ -64,6 +66,8 @@ app.use('/team-coaches', teamCoaches);
 app.use('/top-scorers', topScorers);
 app.use('/top-assists', topAssists);
 app.use('/fixtures', fixtures);
+app.use('/teams', teams);
+app.use('/competitions', competitions);
 app.use('/fixture-statistics', fixturesStatistics);
 app.use('/fixture-events', fixtureEvents);
 app.use('/fixture-lineups', fixtureLineups);

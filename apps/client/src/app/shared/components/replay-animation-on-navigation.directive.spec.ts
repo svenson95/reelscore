@@ -9,18 +9,24 @@ import { ReplayAnimationOnNavigationDirective } from './replay-animation-on-navi
 @Component({
   standalone: true,
   imports: [ReplayAnimationOnNavigationDirective],
-  template: `<div class="animate-fade-in" rsReplayAnimationOnNavigation></div>`,
+  template: `
+    <div class="animate-fade-in" rsReplayAnimationOnNavigation></div>
+    <div
+      class="groups-entering"
+      rsReplayAnimationOnNavigation="groups-entering"
+    ></div>
+  `,
 })
 class TestHostComponent {}
 
 describe('ReplayAnimationOnNavigationDirective', () => {
   let fixture: ComponentFixture<TestHostComponent>;
   let routerEvents: Subject<unknown>;
-  let animationFrameCallback: FrameRequestCallback | undefined;
+  let animationFrameCallbacks: FrameRequestCallback[];
 
   beforeEach(() => {
     routerEvents = new Subject();
-    animationFrameCallback = undefined;
+    animationFrameCallbacks = [];
 
     TestBed.configureTestingModule({
       imports: [TestHostComponent],
@@ -41,18 +47,25 @@ describe('ReplayAnimationOnNavigationDirective', () => {
     jest
       .spyOn(window, 'requestAnimationFrame')
       .mockImplementation((callback) => {
-        animationFrameCallback = callback;
-        return 1;
+        return animationFrameCallbacks.push(callback);
       });
 
-    const element = fixture.nativeElement.querySelector('div') as HTMLElement;
+    const element = fixture.nativeElement.querySelector(
+      '.animate-fade-in'
+    ) as HTMLElement;
 
     routerEvents.next(new NavigationEnd(1, '/before', '/after'));
 
     expect(element.classList.contains('animate-fade-in')).toBe(false);
-    expect(animationFrameCallback).toBeDefined();
+    const group = fixture.nativeElement.querySelector(
+      'div + div'
+    ) as HTMLElement;
+    expect(group.classList.contains('groups-entering')).toBe(false);
+    expect(animationFrameCallbacks).toHaveLength(2);
 
-    animationFrameCallback?.(0);
+    for (const callback of animationFrameCallbacks) callback(0);
+
+    expect(group.classList.contains('groups-entering')).toBe(true);
 
     expect(element.classList.contains('animate-fade-in')).toBe(true);
   });

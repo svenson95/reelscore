@@ -24,7 +24,8 @@ describe('MatchFixturesTableComponent', () => {
       side: 'home',
       showTeamHeader: false,
     });
-    const firstFixture = componentFixture.nativeElement.querySelector('a');
+    const firstFixture =
+      componentFixture.nativeElement.querySelector('.fixture-link');
 
     expect(
       firstFixture.classList.contains('first-fixture-without-team-header')
@@ -52,8 +53,13 @@ describe('MatchFixturesTableComponent', () => {
       team: EXAMPLE_FIXTURE.teams.home,
       side: 'home',
     });
-    const link = componentFixture.nativeElement.querySelector('a');
+    const link = componentFixture.nativeElement.querySelector('.fixture-link');
 
+    expect(
+      componentFixture.nativeElement
+        .querySelector('.team-header a')
+        .getAttribute('href')
+    ).toBe(`/team/${EXAMPLE_FIXTURE.teams.home.id}`);
     expect(link.getAttribute('href')).toContain(
       String(EXAMPLE_FIXTURE.fixture.id)
     );
@@ -83,6 +89,11 @@ describe('MatchFixturesTableComponent', () => {
     componentFixture.componentRef.setInput('side', 'away');
     componentFixture.detectChanges();
 
+    expect(
+      componentFixture.nativeElement
+        .querySelector('.team-header a')
+        .getAttribute('href')
+    ).toBe(`/team/${EXAMPLE_FIXTURE.teams.away.id}`);
     expect(link.classList.contains('is-loser')).toBe(true);
     expect(link.classList.contains('is-winner')).toBe(false);
     expect(
@@ -108,7 +119,9 @@ describe('MatchFixturesTableComponent', () => {
     componentFixture.componentRef.setInput('fixtures', []);
     componentFixture.detectChanges();
 
-    expect(componentFixture.nativeElement.querySelector('a')).toBeNull();
+    expect(
+      componentFixture.nativeElement.querySelector('.fixture-link')
+    ).toBeNull();
     expect(readElementText(componentFixture.nativeElement)).toContain(
       'Keine Spiele gefunden'
     );

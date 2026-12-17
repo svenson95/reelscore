@@ -89,3 +89,23 @@ fixtures.get('/competition-fixtures', async (req: Request, res: Response) => {
   const docs = await fixturesController.competitionFixtures(type, id, showAll);
   return res.json(docs);
 });
+
+fixtures.get('/by-team', async (req, res, next) => {
+  const { team, type } = req.query;
+  const teamId =
+    typeof team === 'string' && /^[1-9]\d*$/.test(team)
+      ? Number(team)
+      : Number.NaN;
+
+  if (!Number.isSafeInteger(teamId) || (type !== 'last' && type !== 'next')) {
+    return res
+      .status(400)
+      .json({ message: 'Invalid team or type query parameter' });
+  }
+
+  try {
+    return res.json(await new FixturesController().getByTeam(teamId, type));
+  } catch (error) {
+    return next(error);
+  }
+});
