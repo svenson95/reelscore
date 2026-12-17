@@ -43,6 +43,10 @@ import { TabViewComponent } from './tab-view.component';
     .image-wrapper.compact { @apply w-24 h-24; }
     .image-wrapper:not(.compact) rs-responsive-image { @apply h-12 w-12 sm:h-16 sm:w-16; }
     h1 { @apply text-xl font-semibold; }
+    @media (max-width: 39.999rem) {
+      .details h1 { font-size: var(--rs-font-size-body-1); }
+      .details { font-size: var(--rs-font-size-body-3); }
+    }
     .logo-placeholder { @apply rounded-full; }
     .title-placeholder { @apply mb-1 h-5 w-36 max-w-full; }
     .competition-title { @apply sr-only; }

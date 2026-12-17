@@ -192,6 +192,30 @@ describe('CompetitionPage', () => {
     ).toBe('');
   });
 
+  it('shows a season date only once when its start and end dates match', () => {
+    const competition = SELECT_COMPETITION_DATA_FLAT[0];
+    const fixture = TestBed.createComponent(CompetitionPage);
+    const root: HTMLElement = fixture.nativeElement;
+
+    route.set(`/competition/${competition.url}`);
+    fixture.detectChanges();
+    TestBed.tick();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.url.endsWith('/competitions/by-id'))
+      .flush({
+        country: null,
+        seasons: [
+          { year: 2026, start: '2026-08-16', end: '2026-08-16' },
+        ],
+      });
+    fixture.detectChanges();
+
+    expect(
+      root.querySelector('.competition-season-dates')?.textContent?.trim()
+    ).toBe('16.08.2026');
+  });
+
   it('loads each data store when the selected competition changes', () => {
     const competition = SELECT_COMPETITION_DATA_FLAT[0];
     const fixture = TestBed.createComponent(CompetitionPage);
