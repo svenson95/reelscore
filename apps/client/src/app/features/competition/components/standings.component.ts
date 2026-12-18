@@ -35,9 +35,9 @@ import { CompetitionStandingsStore } from '../state';
     }
 
     .home-and-away-standings {
-      @apply flex gap-rs2 flex-col md:flex-row;
+      @apply flex w-full flex-col justify-center gap-rs2 md:flex-row md:px-3;
 
-      rs-standings-table { @apply flex-1; }
+      rs-standings-table { @apply min-w-0 md:flex-1; }
     }
   `,
   template: `
