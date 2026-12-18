@@ -22,11 +22,10 @@ import { FixtureGroupComponent } from './fixture-group.component';
   ],
   styles: `
     :host { @apply flex flex-col gap-rs1 pb-rs1; }
-    .groups { @apply flex flex-wrap gap-rs2 px-3 items-start justify-center; }
+    .groups { @apply grid grid-cols-[minmax(0,450px)] items-start justify-center justify-items-center gap-rs2 px-3; }
+    .groups.has-more-columns { @apply md:grid-cols-[repeat(2,minmax(0,450px))]; }
     .group-column { display: contents; }
     .groups.stacked .group-column { @apply flex flex-col gap-rs2 w-full max-w-[450px]; }
-    .groups.stacked { @apply grid grid-cols-[minmax(0,450px)] justify-items-center; }
-    .groups.stacked.has-more-columns { @apply md:grid-cols-[repeat(2,minmax(0,450px))]; }
   `,
   template: `
     <rs-page-title [title]="title()" />
@@ -34,7 +33,7 @@ import { FixtureGroupComponent } from './fixture-group.component';
     <div
       class="groups groups-entering"
       [class.stacked]="moreLabel()"
-      [class.has-more-columns]="columns().length > 1"
+      [class.has-more-columns]="groups.length > 1"
       rsReplayAnimationOnNavigation="groups-entering"
     >
       @for (column of columns(); track $index) {
