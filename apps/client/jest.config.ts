@@ -41,6 +41,7 @@ module.exports = {
     'src/app/shared/data-access/startup/startup.service.ts',
     'src/app/shared/data-access/theme.service.ts',
     'src/app/shared/components/responsive-image/responsive-image.component.ts',
+    'src/app/shared/components/group-detail-layout.component.ts',
     'src/app/shared/pipes/round-label/data/global/default-round.data.ts',
     'src/app/shared/pipes/round-label/round-label.helper.ts',
     'src/app/shared/pipes/round-label/round-label.pipe.ts',

@@ -89,6 +89,10 @@ describe('TeamPage', () => {
       expect(seoServiceMock.setTitle).toHaveBeenLastCalledWith(
         national ? 'Deutschland' : 'Bayern'
       );
+      root
+        .querySelector('header rs-responsive-image img')
+        ?.dispatchEvent(new Event('load'));
+      page.detectChanges();
       expect(root.querySelector('header .rs-skeleton')).toBeNull();
       const country = root.querySelector('.team-country');
       if (national) {

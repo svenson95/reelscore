@@ -2,6 +2,7 @@ import type { OnChanges, SimpleChanges } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   signal,
 } from '@angular/core';
@@ -20,7 +21,7 @@ import {
     }
   `,
   template: `
-    @if (!imageLoaded()) {
+    @if (!imageLoaded() && (!deferPlaceholder() || !imagePending())) {
     <span
       class="missing-image-placeholder"
       [attr.role]="altText() ? 'img' : null"
@@ -54,16 +55,21 @@ import {
   `,
 })
 export class ResponsiveImageComponent implements OnChanges {
-  readonly source = input.required<string>();
+  readonly source = input('');
   readonly sourceSet = input<string>();
   readonly darkSourceSet = input<string>();
   readonly altText = input.required<string>();
   readonly width = input.required<number>();
   readonly height = input.required<number>();
+  readonly deferPlaceholder = input(false);
   readonly loading = input<'eager' | 'lazy'>('lazy');
 
   protected readonly imageLoaded = signal(false);
   protected readonly imageFailed = signal(false);
+
+  readonly imagePending = computed(
+    () => !!this.source() && !this.imageLoaded() && !this.imageFailed()
+  );
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['source'] || changes['sourceSet'] || changes['darkSourceSet']) {

@@ -62,13 +62,17 @@ dialog {
   }
 }
 
+header,
+td[aria-selected='true'] .calendar-day {
+  background: var(--rs-color-primary);
+  color: var(--rs-color-text-3);
+}
+
 header {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 0.75rem;
   padding: var(--inset);
-  background: var(--rs-color-primary);
-  color: var(--rs-color-text-3);
 }
 
 .calendar-field {
@@ -134,10 +138,13 @@ select {
   }
 }
 
-.calendar-step {
+.calendar-step,
+.calendar-day {
   display: grid;
   place-items: center;
+}
 
+.calendar-step {
   &::before {
     width: 0.45rem;
     height: 0.45rem;
@@ -166,7 +173,6 @@ table {
   margin: 0.25rem auto 0;
   border-collapse: separate;
   border-spacing: 0 var(--row-gap);
-  table-layout: fixed;
   text-align: center;
 
   // Keep the popup the same height without adding empty weeks to the grid.
@@ -192,8 +198,6 @@ td {
 }
 
 .calendar-day {
-  display: grid;
-  place-items: center;
   width: min(100%, var(--day-size));
   margin-inline: auto;
   aspect-ratio: 1;
@@ -216,8 +220,6 @@ td {
 }
 
 td[aria-selected='true'] .calendar-day {
-  background: var(--rs-color-primary);
-  color: var(--rs-color-text-3);
   font-weight: 600;
 }
 

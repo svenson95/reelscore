@@ -59,18 +59,28 @@ import {
   providers: [...SERVICE_PROVIDERS, ...STORE_PROVIDERS],
   styles: `
     .competition-details { @apply mt-1 flex flex-col gap-1; }
-    .competition-season-dates { @apply block; }
     .competition-country { @apply flex items-center gap-2; }
-    .country-placeholder, .season-placeholder { @apply my-0.5 h-3 max-w-full; }
+    .detail-placeholder { @apply my-0.5 h-3 max-w-full; }
     .country-placeholder { @apply w-24; }
-    .season-placeholder { @apply w-48; }
+    .season-placeholder { @apply w-40; }
+    .dates-placeholder { @apply w-28; }
   `,
   template: `
     <ng-template #competitionDetails>
       @if (details() === undefined) {
       <div class="competition-details" aria-busy="true">
-        <span class="rs-skeleton country-placeholder" aria-hidden="true"></span>
-        <span class="rs-skeleton season-placeholder" aria-hidden="true"></span>
+        <span
+          class="rs-skeleton detail-placeholder country-placeholder"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="rs-skeleton detail-placeholder season-placeholder"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="rs-skeleton detail-placeholder dates-placeholder"
+          aria-hidden="true"
+        ></span>
       </div>
       } @else {
       <div class="competition-details">
@@ -82,13 +92,11 @@ import {
           }
         </p>
         } @if (latestSeason(); as season) {
-        <p class="competition-season">
-          Saison {{ season.year }}
-          <span class="competition-season-dates">
-            {{ season.start | date : 'dd.MM.yyyy' }}@if (season.start !== season.end) {
-            – {{ season.end | date : 'dd.MM.yyyy' }}
-            }
-          </span>
+        <p class="competition-season">Saison {{ season.year }}</p>
+        <p class="competition-season-dates">
+          {{ season.start | date : 'dd.MM.yyyy' }}@if (season.start !==
+          season.end) { – {{ season.end | date : 'dd.MM.yyyy' }}
+          }
         </p>
         }
       </div>
@@ -97,6 +105,7 @@ import {
     <rs-group-detail-layout
       data-testid="competition-page"
       [title]="league()?.label ?? 'Wettbewerb'"
+      [headerLoading]="details() === undefined"
       [logo]="logo()"
       [logoSet]="logoSet()"
       [detailsTemplate]="competitionDetails"
