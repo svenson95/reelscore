@@ -76,6 +76,29 @@ describe('ResponsiveImageComponent', () => {
     expect(placeholder.hasAttribute('role')).toBe(false);
   });
 
+  it('defers the shield until the logo finishes loading', () => {
+    const fixture = TestBed.createComponent(ResponsiveImageComponent);
+    fixture.componentRef.setInput('source', '/assets/competitions/logo.png');
+    fixture.componentRef.setInput('altText', '');
+    fixture.componentRef.setInput('width', 48);
+    fixture.componentRef.setInput('height', 48);
+    fixture.componentRef.setInput('deferPlaceholder', true);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('.missing-image-placeholder')
+    ).toBeNull();
+
+    fixture.nativeElement
+      .querySelector('img')
+      .dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('.missing-image-placeholder')
+    ).not.toBeNull();
+  });
+
   it.each(['sourceSet', 'darkSourceSet'])(
     'retries a failed logo when only %s changes',
     (inputName) => {
