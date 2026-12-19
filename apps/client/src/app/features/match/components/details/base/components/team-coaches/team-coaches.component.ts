@@ -9,14 +9,14 @@ import type { ExtendedFixtureDTO, TeamCoachDTO } from '@reelscore-sdk/models';
 
 import {
   getNationalityFlagUrl,
+  getNationalityName,
   PageTitleComponent,
-  TeamNamePipe,
 } from '@app/shared';
 
 @Component({
   selector: 'rs-match-team-coaches',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageTitleComponent, TeamNamePipe],
+  imports: [PageTitleComponent],
   styles: `
     :host {
       @apply flex flex-col;
@@ -195,7 +195,7 @@ import {
                 [class.flex-row-reverse]="$index === 1"
               >
                 <span class="coach-nationality-name">
-                  {{ nationality | teamName }}
+                  {{ getNationalityName(nationality) }}
                 </span>
                 @if (nationalityFlagUrl(nationality); as flagUrl) {
                 <img
@@ -311,6 +311,7 @@ export class MatchTeamCoachesComponent {
   }
 
   protected readonly nationalityFlagUrl = getNationalityFlagUrl;
+  protected readonly getNationalityName = getNationalityName;
 
   protected coachStartDate(coach: TeamCoachDTO, teamId: number): string | null {
     const fixtureDate = this.fixture()?.fixture.date.slice(0, 10);

@@ -9,6 +9,7 @@ import { type TopScorer } from '@reelscore-sdk/models';
 
 import {
   getNationalityFlagUrl,
+  getNationalityName,
   PageTitleComponent,
   TeamNamePipe,
 } from '@app/shared';
@@ -69,7 +70,7 @@ import { getAssistProviders, getGoalScorers } from '../utils';
                 <img
                   class="rs-nationality-flag player-nationality-flag"
                   [src]="flagUrl"
-                  [alt]="stat.player.nationality"
+                  [alt]="getNationalityName(stat.player.nationality)"
                 />
                 }
               </div>
@@ -114,7 +115,7 @@ import { getAssistProviders, getGoalScorers } from '../utils';
                 <img
                   class="rs-nationality-flag player-nationality-flag"
                   [src]="flagUrl"
-                  [alt]="stat.player.nationality"
+                  [alt]="getNationalityName(stat.player.nationality)"
                 />
                 }
               </div>
@@ -148,6 +149,7 @@ import { getAssistProviders, getGoalScorers } from '../utils';
 })
 export class PlayerStatsComponent {
   protected readonly nationalityFlagUrl = getNationalityFlagUrl;
+  protected readonly getNationalityName = getNationalityName;
 
   private readonly topScorersStore = inject(TopScorersStore);
   private readonly topAssistsStore = inject(TopAssistsStore);
