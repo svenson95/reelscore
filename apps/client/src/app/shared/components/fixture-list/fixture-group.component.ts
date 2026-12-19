@@ -8,13 +8,18 @@ import {
   signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 
 import { formatDateToYearMonthDay } from '@reelscore-sdk/helpers';
 import type { ExtendedFixtureDTO } from '@reelscore-sdk/models';
 
 import { ThemeService } from '../../data-access';
 import { RoundLabelPipe } from '../../pipes';
-import { getCompetitionLogo, getCompetitionLogoSrcSet } from '../../utils';
+import {
+  getCompetitionLogo,
+  getCompetitionLogoSrcSet,
+  SELECT_COMPETITION_DATA_FLAT,
+} from '../../utils';
 import { ResponsiveImageComponent } from '../responsive-image/responsive-image.component';
 
 import { FixtureListComponent } from './fixture-list.component';
@@ -30,6 +35,7 @@ const FIXTURE_PAGE_SIZE = 5;
     MatButtonModule,
     RoundLabelPipe,
     ResponsiveImageComponent,
+    RouterLink,
   ],
   styles: `
   :host { @apply flex flex-col w-full max-w-[450px] shadow-rs rounded-rs overflow-clip p-rs1 bg-rs-button-bg; }
@@ -66,7 +72,9 @@ const FIXTURE_PAGE_SIZE = 5;
       </div>
       <p>
         @if (league(); as league) { @if (showCompetitionName()) {
-        {{ league.name }}
+        <a class="rs-competition-link" [routerLink]="competitionLink()">
+          {{ league.name }}
+        </a>
         } @else {
         {{
           league.round | roundLabel : { id: league.id, season: league.season }
@@ -133,6 +141,13 @@ export class FixtureGroupComponent {
   );
 
   protected readonly league = computed(() => this.fixtures()[0]?.league);
+
+  protected readonly competitionLink = computed(() => {
+    const competition = SELECT_COMPETITION_DATA_FLAT.find(
+      ({ id }) => id === this.league()?.id
+    );
+    return competition ? ['/competition', competition.url] : ['/'];
+  });
 
   readonly competitionLogo = computed<string>(() =>
     getCompetitionLogo(
