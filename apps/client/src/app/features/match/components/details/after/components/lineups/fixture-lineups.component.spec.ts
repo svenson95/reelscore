@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { of, Subject } from 'rxjs';
 
@@ -10,6 +11,10 @@ import { FixtureLineupsStore } from '../../../../../state';
 import { FixtureLineupsComponent } from './fixture-lineups.component';
 
 describe('FixtureLineupsComponent', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
+
   it('shows an empty state and an initial loading error', () => {
     const requests: Subject<MatchLineupsResult>[] = [];
     TestBed.configureTestingModule({
@@ -91,6 +96,28 @@ describe('FixtureLineupsComponent', () => {
     expect(home.querySelector('.pitch')).toBeNull();
     expect(home.querySelectorAll('rs-fixture-lineup-player')).toHaveLength(2);
     expect(away.querySelectorAll('.pitch-player')).toHaveLength(2);
+  });
+
+  it('links both lineup team names to their own team pages', () => {
+    const view = render([lineup(1, ['1:1']), lineup(2, ['1:1'])]);
+    const home = view.querySelector('.team:not(.away) .team-name a');
+    const away = view.querySelector('.team.away .team-name a');
+
+    expect(home?.textContent?.trim()).toBe('Team 1');
+    expect(home?.getAttribute('href')).toBe('/team/1');
+    expect(away?.textContent?.trim()).toBe('Team 2');
+    expect(away?.getAttribute('href')).toBe('/team/2');
+  });
+
+  it('shows the team name without a link when the ID is missing', () => {
+    const withoutId = lineup(1, ['1:1']);
+    withoutId.team.id = null;
+    const view = render([withoutId]);
+
+    expect(view.querySelector('.team-name')?.textContent?.trim()).toBe(
+      'Team 1'
+    );
+    expect(view.querySelector('.team-name a')).toBeNull();
   });
 
   it('uses the existing empty state for placeholder lineups', () => {

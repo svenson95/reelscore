@@ -6,6 +6,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import type {
   EventWithResult,
@@ -59,6 +60,7 @@ const POSITION_LABELS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     TeamNamePipe,
     FixtureLineupPlayerComponent,
     LineupColorsDirective,
@@ -73,6 +75,7 @@ const POSITION_LABELS: Record<string, string> = {
     .away .team-header { flex-direction: row-reverse; text-align: right; }
     .team-header rs-responsive-image { width: 14px; height: 14px; flex-shrink: 0; }
     .team-name { flex: 1; font-weight: 600; }
+    .team-link:hover, .team-link:focus-visible { @apply underline; }
     .team-name, .formation { font-size: var(--rs-font-size-body-2); }
     .pitch {
       --pitch-line-color: rgb(255 255 255 / 45%);
@@ -185,7 +188,13 @@ const POSITION_LABELS: Record<string, string> = {
             [height]="14"
           />
           <span class="team-name">
+            @if (team.lineup.team.id; as teamId) {
+            <a class="team-link" [routerLink]="['/team', teamId]">
+              {{ team.lineup.team.name | teamName : 'long' }}
+            </a>
+            } @else {
             {{ team.lineup.team.name | teamName : 'long' }}
+            }
           </span>
           <span class="formation">{{ team.lineup.formation }}</span>
         </header>
