@@ -8,8 +8,8 @@ import {
 import { type TopScorer } from '@reelscore-sdk/models';
 
 import {
-  getNationalityFlagUrl,
-  getNationalityName,
+  NationalityFlagPipe,
+  NationalityNamePipe,
   PageTitleComponent,
   TeamNamePipe,
 } from '@app/shared';
@@ -20,7 +20,12 @@ import { getAssistProviders, getGoalScorers } from '../utils';
 @Component({
   selector: 'rs-competition-player-stats',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageTitleComponent, TeamNamePipe],
+  imports: [
+    PageTitleComponent,
+    NationalityFlagPipe,
+    NationalityNamePipe,
+    TeamNamePipe,
+  ],
   styles: `
     :host { @apply flex max-[700px]:flex-col gap-rs1 flex-wrap pb-4; }
     .no-data { @apply min-[700px]:mx-auto; }
@@ -66,11 +71,11 @@ import { getAssistProviders, getGoalScorers } from '../utils';
             <div class="player-details">
               <div class="player-main-row">
                 <span class="player-name">{{ stat.player.name }}</span>
-                @if (nationalityFlagUrl(stat.player.nationality); as flagUrl) {
+                @if (stat.player.nationality | nationalityFlag; as flagUrl) {
                 <img
                   class="rs-nationality-flag player-nationality-flag"
                   [src]="flagUrl"
-                  [alt]="getNationalityName(stat.player.nationality)"
+                  [alt]="stat.player.nationality | nationalityName"
                 />
                 }
               </div>
@@ -111,11 +116,11 @@ import { getAssistProviders, getGoalScorers } from '../utils';
             <div class="player-details">
               <div class="player-main-row">
                 <span class="player-name">{{ stat.player.name }}</span>
-                @if (nationalityFlagUrl(stat.player.nationality); as flagUrl) {
+                @if (stat.player.nationality | nationalityFlag; as flagUrl) {
                 <img
                   class="rs-nationality-flag player-nationality-flag"
                   [src]="flagUrl"
-                  [alt]="getNationalityName(stat.player.nationality)"
+                  [alt]="stat.player.nationality | nationalityName"
                 />
                 }
               </div>
@@ -148,9 +153,6 @@ import { getAssistProviders, getGoalScorers } from '../utils';
   `,
 })
 export class PlayerStatsComponent {
-  protected readonly nationalityFlagUrl = getNationalityFlagUrl;
-  protected readonly getNationalityName = getNationalityName;
-
   private readonly topScorersStore = inject(TopScorersStore);
   private readonly topAssistsStore = inject(TopAssistsStore);
 
