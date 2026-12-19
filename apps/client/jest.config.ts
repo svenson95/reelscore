@@ -45,6 +45,8 @@ module.exports = {
     'src/app/shared/pipes/round-label/data/global/default-round.data.ts',
     'src/app/shared/pipes/round-label/round-label.helper.ts',
     'src/app/shared/pipes/round-label/round-label.pipe.ts',
+    'src/app/shared/pipes/nationality/nationality-flag.pipe.ts',
+    'src/app/shared/pipes/nationality/nationality-name.pipe.ts',
     'src/app/shared/utils/nationality-flag.utils.ts',
     'src/main.server.ts',
     'src/server-app.ts',
