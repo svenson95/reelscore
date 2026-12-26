@@ -1,0 +1,101 @@
+name: Client Preview
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: client-preview
+  queue: max
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  deploy-client:
+    name: Deploy Client Preview
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: Preview – reelscore-client
+      url: ${{ steps.deploy.outputs.url }}
+
+    steps:
+      - name: Checkout PR Head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set Up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Client Preview
+        run: npx nx build client --configuration=preview
+
+      - name: Create Client Preview Build Output
+        run: node apps/client/scripts/build-vercel-output.cjs --preview
+
+      - name: Deploy to Vercel Preview
+        id: deploy
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_REELSCORE_CLIENT }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_PREVIEW_TOKEN }}
+        run: |
+          preview_url=$(npx vercel deploy --prebuilt --target=preview --archive=tgz --yes \
+            --meta "previewWorkflowRunNumber=$GITHUB_RUN_NUMBER" --token="$VERCEL_TOKEN")
+          echo "url=$preview_url" >> "$GITHUB_OUTPUT"
+          printf '[Open client preview](%s)\n' "$preview_url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update Shared Preview URL
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          PREVIEW_ALIAS: reelscore-preview.vercel.app
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_REELSCORE_CLIENT }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_PREVIEW_TOKEN }}
+        run: |
+          pull_request=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if ! jq -e --arg sha "$PR_HEAD_SHA" \
+            '.state == "open" and .draft == false and .head.sha == $sha' <<< "$pull_request" > /dev/null; then
+            echo "The PR is closed, is a draft, or has a newer commit. Keeping the current preview alias."
+            exit 0
+          fi
+
+          vercel_api() {
+            local path="$1"
+            shift
+            curl --fail-with-body --silent --show-error --max-time 30 \
+              --header "Authorization: Bearer $VERCEL_TOKEN" \
+              "https://api.vercel.com${path}?teamId=$VERCEL_ORG_ID" "$@"
+          }
+
+          current_alias=$(vercel_api "/v4/aliases/$PREVIEW_ALIAS")
+          current_deployment_id=$(jq -er --arg project "$VERCEL_PROJECT_ID" \
+            'select(.projectId == $project and .redirect == null) | .deploymentId' <<< "$current_alias")
+          current_deployment=$(vercel_api "/v13/deployments/$current_deployment_id")
+
+          # Queued runs and reruns may execute out of order.
+          current_run_number=$(jq -er '(.meta.previewWorkflowRunNumber // "0") | tonumber' <<< "$current_deployment")
+          if [[ "$current_run_number" -gt "$GITHUB_RUN_NUMBER" ]]; then
+            echo "A newer preview workflow run already owns the alias."
+            exit 0
+          fi
+
+          alias_payload=$(jq -nc --arg alias "$PREVIEW_ALIAS" '{alias: $alias}')
+          vercel_api "/v2/deployments/${PREVIEW_URL#https://}/aliases" \
+            --header 'Content-Type: application/json' --data "$alias_payload" > /dev/null
+          printf '[Open shared preview](https://%s)\n' "$PREVIEW_ALIAS" >> "$GITHUB_STEP_SUMMARY"

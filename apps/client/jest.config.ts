@@ -9,6 +9,7 @@ module.exports = {
     '<rootDir>/vercel/**/*.spec.ts',
   ],
   collectCoverageFrom: [
+    'src/app/core/api-access/api-request.interceptor.ts',
     'src/app/core/seo/seo.service.ts',
     'src/app/app.component.ts',
     'src/app/app.config.ts',
@@ -48,6 +49,7 @@ module.exports = {
     'src/app/shared/pipes/nationality/nationality-flag.pipe.ts',
     'src/app/shared/pipes/nationality/nationality-name.pipe.ts',
     'src/app/shared/utils/nationality-flag.utils.ts',
+    'src/environments/environment*.ts',
     'src/main.server.ts',
     'src/server-app.ts',
     'scripts/build-vercel-output.cjs',
