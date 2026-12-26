@@ -7,6 +7,32 @@ const clientDistDir = resolve(repositoryRoot, 'dist/apps/client');
 const outputDir = resolve(repositoryRoot, '.vercel/output');
 const functionDir = resolve(outputDir, 'functions/ssr.func');
 
+const previewApiPaths = [
+  'competitions/by-id',
+  'fixture-(analyses|evaluations|events|lineups|statistics)',
+  'fixtures/(by-date|by-id|by-team|competition-fixtures|head-to-head|match-latest)',
+  'search',
+  'standings/(match-standings|standings-by-id|start-top-five)',
+  'team-coaches',
+  'teams/by-id',
+  'top-(assists|scorers)',
+];
+
+const previewApiRoutes = [
+  {
+    src: `^/preview-api/(${previewApiPaths.join('|')})/?$`,
+    dest: 'https://reelscore-api.vercel.app/$1',
+    methods: ['GET'],
+    // Keep browser credentials and deployment authentication on the preview host.
+    transforms: ['origin', 'cookie', 'authorization'].map((key) => ({
+      type: 'request.headers',
+      op: 'delete',
+      target: { key },
+    })),
+  },
+  { src: '^/preview-api(/.*)?$', status: 404 },
+];
+
 const responseHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -16,7 +42,7 @@ const responseHeaders = {
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.api-sports.io; font-src 'self' data:; connect-src 'self' https://reelscore-api.vercel.app https://media.api-sports.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
 };
 
-async function buildVercelOutput() {
+async function buildVercelOutput({ preview = false } = {}) {
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(functionDir, { recursive: true });
 
@@ -58,6 +84,7 @@ async function buildVercelOutput() {
             headers: responseHeaders,
             continue: true,
           },
+          ...(preview ? previewApiRoutes : []),
           {
             src: String.raw`^/ngsw-worker\.js$`,
             headers: {
@@ -106,7 +133,7 @@ async function runBuild(isMainModule = require.main === module) {
   }
 
   try {
-    await buildVercelOutput();
+    await buildVercelOutput({ preview: process.argv.includes('--preview') });
   } catch (error) {
     console.error(error);
     process.exit(1);

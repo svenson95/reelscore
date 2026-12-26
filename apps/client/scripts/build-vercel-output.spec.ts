@@ -9,7 +9,7 @@ jest.mock('node:fs/promises', () => ({
 
 const { buildVercelOutput, runBuild } =
   require('./build-vercel-output.cjs') as {
-    buildVercelOutput: () => Promise<void>;
+    buildVercelOutput: (options?: { preview?: boolean }) => Promise<void>;
     runBuild: (isMainModule?: boolean) => Promise<void>;
   };
 
@@ -49,6 +49,9 @@ describe('buildVercelOutput', () => {
       headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' },
       continue: true,
     });
+    expect(
+      vercelConfig.routes.some((route) => route.src?.includes('preview-api'))
+    ).toBe(false);
     expect(vercelConfig.routes).toContainEqual({
       src: '^/ngsw\\.json$',
       headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' },
@@ -88,6 +91,39 @@ describe('buildVercelOutput', () => {
       runtime: 'nodejs24.x',
       handler: 'index.cjs',
       launcherType: 'Nodejs',
+    });
+  });
+
+  it('places the read-only preview API routes before the SSR fallback', async () => {
+    await buildVercelOutput({ preview: true });
+
+    const configWrite = jest
+      .mocked(writeFile)
+      .mock.calls.find(([path]) => String(path).endsWith('/config.json'));
+
+    if (!configWrite) {
+      throw new Error('Expected the Vercel routing config to be written');
+    }
+
+    const { routes } = JSON.parse(String(configWrite[1])) as {
+      routes: { src?: string; dest?: string; methods?: string[] }[];
+    };
+    const proxyIndex = routes.findIndex((route) =>
+      route.dest?.startsWith('https://reelscore-api.vercel.app/')
+    );
+    const proxy = routes[proxyIndex];
+
+    expect(proxyIndex).toBeGreaterThanOrEqual(0);
+    expect(proxy.methods).toEqual(['GET']);
+    expect(proxy.dest).toBe('https://reelscore-api.vercel.app/$1');
+    const path = new RegExp(proxy.src ?? '');
+    expect(path.test('/preview-api/fixtures/by-date')).toBe(true);
+    expect(path.test('/preview-api/standings/start-top-five')).toBe(true);
+    expect(path.test('/preview-api/fixtures/by-id')).toBe(true);
+    expect(path.test('/preview-api/livestream')).toBe(false);
+    expect(routes[proxyIndex + 1]).toEqual({
+      src: '^/preview-api(/.*)?$',
+      status: 404,
     });
   });
 

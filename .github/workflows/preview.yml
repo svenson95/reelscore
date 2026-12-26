@@ -1,0 +1,56 @@
+name: Client Preview
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: client-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-client:
+    name: Deploy Client Preview
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: Preview – reelscore-client
+      url: ${{ steps.deploy.outputs.url }}
+
+    steps:
+      - name: Checkout PR Head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set Up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Client Preview
+        run: npx nx build client --configuration=preview
+
+      - name: Create Client Preview Build Output
+        run: node apps/client/scripts/build-vercel-output.cjs --preview
+
+      - name: Deploy to Vercel Preview
+        id: deploy
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_REELSCORE_CLIENT }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_PREVIEW_TOKEN }}
+        run: |
+          preview_url=$(npx vercel deploy --prebuilt --target=preview --archive=tgz --yes --token="$VERCEL_TOKEN")
+          echo "url=$preview_url" >> "$GITHUB_OUTPUT"
+          printf '[Open client preview](%s)\n' "$preview_url" >> "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,6 @@
+import { isPlatformBrowser } from '@angular/common';
 import type { HttpInterceptorFn } from '@angular/common/http';
+import { inject, PLATFORM_ID } from '@angular/core';
 
 import { environment } from '@app/environment';
 
@@ -9,10 +11,16 @@ export const apiRequestInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
 
-  // Bound each attempt so an unanswered request can reach the store's error state.
-  const requestWithTimeout = request.clone({
-    timeout: request.timeout ?? API_REQUEST_TIMEOUT_MS,
-  });
+  const url =
+    environment.browserApi && isPlatformBrowser(inject(PLATFORM_ID))
+      ? environment.browserApi + request.url.slice(environment.api.length)
+      : request.url;
 
-  return next(requestWithTimeout);
+  // Bound each attempt so an unanswered request can reach the store's error state.
+  return next(
+    request.clone({
+      url,
+      timeout: request.timeout ?? API_REQUEST_TIMEOUT_MS,
+    })
+  );
 };
